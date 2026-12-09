@@ -13,7 +13,7 @@ describe("AuthLayout", () => {
     expect(screen.getByText("Undangan pernikahan digital yang menyapa tamu Anda")).toBeInTheDocument();
     expect(screen.getByText("Link personal untuk tiap tamu, lengkap dengan namanya")).toBeInTheDocument();
     expect(screen.getByText("RSVP dan ucapan masuk langsung ke dashboard")).toBeInTheDocument();
-    expect(screen.getByText("Tiga tema siap pakai, bisa diganti tanpa mengubah link")).toBeInTheDocument();
+    expect(screen.getByText("50 tema siap pakai, bisa diganti tanpa mengubah link")).toBeInTheDocument();
     expect(screen.getByText("form content")).toBeInTheDocument();
   });
 });

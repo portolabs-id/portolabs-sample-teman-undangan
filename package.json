@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "e2e:setup": "wrangler d1 migrations apply teman-undangan --local",
+    "e2e:setup": "node e2e/support/dev-vars.mjs && wrangler d1 migrations apply teman-undangan --local",
     "e2e:install": "playwright install --with-deps chromium"
   },
   "dependencies": {

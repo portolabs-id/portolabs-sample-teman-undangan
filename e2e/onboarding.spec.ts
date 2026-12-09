@@ -29,7 +29,7 @@ test.describe("onboarding wizard", () => {
     await page.getByLabel("Link Google Maps (opsional)").fill("https://maps.app.goo.gl/abcXYZ123");
     await lanjut(page, "Tampilannya seperti apa?");
 
-    await page.getByText("modern", { exact: true }).click();
+    await page.locator("label.template-option", { has: page.locator('input[value="modern"]') }).click();
     await lanjut(page, "Mau menerima amplop digital?");
 
     await page.getByText("Pakai amplop digital").click();
@@ -75,7 +75,7 @@ test.describe("onboarding wizard", () => {
     await expect(page.getByText("Terkunci", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Tambah vendor" }).click();
     await expect(page.getByRole("dialog", { name: "Paket Utama" })).toBeVisible();
-    await page.getByRole("link", { name: "Lihat paketnya" }).click();
+    await page.getByRole("dialog", { name: "Paket Utama" }).getByRole("link", { name: "Lihat paketnya" }).click();
     await expect(page).toHaveURL(/\/dashboard\/paket$/);
 
     await activatePlan(page, account);

@@ -4,7 +4,7 @@ import { Brand } from "@/components/brand";
 const SELLING_POINTS = [
   "Link personal untuk tiap tamu, lengkap dengan namanya",
   "RSVP dan ucapan masuk langsung ke dashboard",
-  "Tiga tema siap pakai, bisa diganti tanpa mengubah link",
+  "50 tema siap pakai, bisa diganti tanpa mengubah link",
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {

@@ -6,7 +6,7 @@ test.describe("authentication", () => {
     await registerOnly(page);
 
     await expect(page).toHaveURL(/\/onboarding$/);
-    await expect(page.getByText("1/6")).toBeVisible();
+    await expect(page.getByText("1/7")).toBeVisible();
   });
 
   test("an account without an invitation is sent from the dashboard back to onboarding", async ({ page }) => {

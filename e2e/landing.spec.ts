@@ -12,12 +12,12 @@ test.describe("landing page", () => {
     await expect(page.getByRole("link", { name: "Masuk", exact: true })).toBeVisible();
   });
 
-  test("shows the recording of the real invitation page", async ({ page }) => {
+  test("plays the video of the real invitation page", async ({ page }) => {
     await page.goto("/");
-    const shot = page.getByRole("img", { name: /^Halaman undangan Rafi Pratama dan Dinda Kirana/ });
+    const shot = page.getByLabel(/^Halaman undangan Rafi Pratama dan Dinda Kirana/);
     await shot.scrollIntoViewIfNeeded();
     await expect(shot).toBeVisible();
-    // The file is served and decodes: a broken image has no natural width.
-    await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    // The file is served and decodes: a video that failed to load has no frame size.
+    await expect.poll(() => shot.evaluate((video: HTMLVideoElement) => video.videoWidth)).toBe(720);
   });
 });
