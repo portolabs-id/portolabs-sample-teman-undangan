@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { invitations, photos } from "@/lib/db/schema";
 import { setTestEnv, attachTestDatabase } from "../support/env";
 import { NotFoundError } from "../support/next";
+import { grantPlan } from "../support/plan";
 import BuilderPage from "@/app/(app)/builder/[id]/page";
 
 vi.mock("@/lib/auth/server", () => ({
@@ -23,6 +24,7 @@ function readWizardProps() {
     status: string;
     values: Record<string, string>;
     photos: { id: string; url: string }[];
+    locked: boolean;
   };
 }
 
@@ -79,10 +81,13 @@ describe("BuilderPage", () => {
     expect(screen.getByText("Draf")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Lihat undangan" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "RSVP" })).toHaveAttribute("href", "/builder/i-draft/rsvps");
-    expect(screen.getByRole("link", { name: "Kembali" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Kembali" })).toHaveAttribute("href", "/dashboard/undangan");
+    expect(screen.getByRole("link", { name: "Pratinjau" })).toHaveAttribute("href", "/dashboard/paket");
+    expect(screen.getByRole("link", { name: "Lihat paketnya" })).toHaveAttribute("href", "/dashboard/paket");
 
     const props = readWizardProps();
     expect(props.status).toBe("draft");
+    expect(props.locked).toBe(true);
     expect(props.values.akadAt).toBe("");
     expect(props.values.resepsiAt).toBe("");
     expect(props.values.mapsUrl).toBe("");
@@ -95,6 +100,7 @@ describe("BuilderPage", () => {
     setTestEnv();
     attachTestDatabase();
     const db = await getDb();
+    await grantPlan("u1");
     await db.insert(invitations).values({
       ...baseInvitation,
       id: "i-pub",
@@ -116,6 +122,9 @@ describe("BuilderPage", () => {
 
     const props = readWizardProps();
     expect(props.status).toBe("published");
+    expect(props.locked).toBe(false);
+    expect(screen.getByRole("link", { name: "Pratinjau" })).toHaveAttribute("href", "/preview/i-pub");
+    expect(screen.queryByRole("link", { name: "Lihat paketnya" })).not.toBeInTheDocument();
     expect(props.values.akadAt).toBe(String(1_800_000_000_000));
     expect(props.values.resepsiAt).toBe(String(1_800_010_000_000));
     expect(props.values.mapsUrl).toBe("https://maps.google.com/x");

@@ -6,6 +6,7 @@ import { getInvitationForOwner } from "@/lib/invitations/queries";
 import { getDb } from "@/lib/db";
 import { photos as photosTable } from "@/lib/db/schema";
 import { mediaUrl } from "@/lib/invitations/view-model";
+import { getPlan } from "@/lib/plans/queries";
 import { BuilderWizard } from "./builder-wizard";
 
 export default async function BuilderPage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +29,7 @@ export default async function BuilderPage({ params }: { params: Promise<{ id: st
   };
 
   const isPublished = inv.status === "published";
+  const locked = !(await getPlan(user.id));
 
   return (
     <>
@@ -41,10 +43,21 @@ export default async function BuilderPage({ params }: { params: Promise<{ id: st
             <Link href={`/u/${inv.slug}`} target="_blank" className="btn btn--soft">Lihat undangan</Link>
           )}
           <Link href={`/builder/${id}/rsvps`} className="btn btn--soft">RSVP</Link>
-          <Link href="/dashboard" className="btn btn--soft">Kembali</Link>
+          {locked ? (
+            <Link href="/dashboard/paket" className="btn btn--soft">Pratinjau</Link>
+          ) : (
+            <Link href={`/preview/${id}`} target="_blank" className="btn btn--soft">Pratinjau</Link>
+          )}
+          <Link href="/dashboard/undangan" className="btn btn--soft">Kembali</Link>
         </div>
       </div>
-      <BuilderWizard id={id} status={inv.status} values={values} photos={galleryPics} />
+      {locked && (
+        <p className="lock-note">
+          Anda sedang melihat-lihat: coba isi undangannya sepuasnya. Menyimpan, mengunggah foto, pratinjau, dan
+          menerbitkan terbuka setelah paket aktif. <Link href="/dashboard/paket">Lihat paketnya</Link>
+        </p>
+      )}
+      <BuilderWizard id={id} status={inv.status} values={values} photos={galleryPics} locked={locked} />
     </>
   );
 }

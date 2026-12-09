@@ -267,4 +267,28 @@ describe("BuilderWizard", () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Gagal mengubah status, coba lagi."));
   });
+
+  it("opens the package dialog instead of saving, uploading or publishing while locked", async () => {
+    const user = userEvent.setup();
+    vi.mocked(saveInvitationAction).mockClear();
+    vi.mocked(setInvitationStatusAction).mockClear();
+    render(<BuilderWizard id="i1" status="draft" values={fullValues} photos={photos} locked />);
+
+    await user.click(screen.getByRole("button", { name: "Lanjut" }));
+    expect(await screen.findByRole("dialog", { name: "Paket Utama" })).toBeInTheDocument();
+    expect(screen.getByText("Fitur undangan terbuka begitu Paket Utama aktif.")).toBeInTheDocument();
+    expect(saveInvitationAction).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Tema" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Nanti saja" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Galeri foto/ }));
+    await user.click(screen.getByRole("button", { name: "Terbitkan" }));
+    expect(screen.getByRole("dialog", { name: "Paket Utama" })).toBeInTheDocument();
+    expect(setInvitationStatusAction).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Nanti saja" }));
+
+    await user.click(screen.getByRole("button", { name: "Hapus foto" }));
+    expect(await screen.findByRole("dialog", { name: "Paket Utama" })).toBeInTheDocument();
+  });
 });

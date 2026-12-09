@@ -6,11 +6,19 @@ import { uploadPhotoAction, deletePhotoAction } from "./photo-actions";
 
 type Pic = { id: string; url: string };
 
-export function GalleryManager({ id, photos }: { id: string; photos: Pic[] }) {
+export function GalleryManager({
+  id, photos, onLocked,
+}: {
+  id: string;
+  photos: Pic[];
+  /** Passed by a locked builder: called instead of uploading or deleting. */
+  onLocked?: () => void;
+}) {
   return (
     <div className="gallery">
       <form
         action={async (fd) => {
+          if (onLocked) return onLocked();
           try {
             await uploadPhotoAction(id, fd);
             toast.success("Foto diunggah");
@@ -31,7 +39,7 @@ export function GalleryManager({ id, photos }: { id: string; photos: Pic[] }) {
           {photos.map((p) => (
             <div key={p.id} className="gallery__item">
               <Image src={p.url} alt="" fill className="object-cover" sizes="160px" unoptimized />
-              <form action={deletePhotoAction.bind(null, id, p.id)}>
+              <form action={onLocked ?? deletePhotoAction.bind(null, id, p.id)}>
                 <button type="submit" className="gallery__remove" aria-label="Hapus foto">
                   <X size={14} strokeWidth={3} />
                 </button>

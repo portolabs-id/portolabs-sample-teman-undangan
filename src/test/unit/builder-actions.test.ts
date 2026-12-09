@@ -5,6 +5,7 @@ import { createInvitation } from "@/lib/invitations/queries";
 import { invitationInput } from "@/lib/invitations/schema";
 import { getDb } from "@/lib/db";
 import { invitations } from "@/lib/db/schema";
+import { grantPlan } from "../support/plan";
 import { setTestEnv, attachTestDatabase } from "../support/env";
 import { getRevalidatedPaths, NotFoundError } from "../support/next";
 
@@ -39,6 +40,7 @@ describe("saveInvitationAction", () => {
   it("throws NotFoundError for an invitation the user does not own", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const created = await createInvitation("someone-else", baseInput);
 
     await expect(saveInvitationAction(created.id, fullFormData())).rejects.toBeInstanceOf(NotFoundError);
@@ -47,6 +49,7 @@ describe("saveInvitationAction", () => {
   it("throws NotFoundError for an unknown invitation id", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
 
     await expect(saveInvitationAction("no-such-id", fullFormData())).rejects.toBeInstanceOf(NotFoundError);
   });
@@ -54,6 +57,7 @@ describe("saveInvitationAction", () => {
   it("parses and persists every field, revalidating the builder path", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const created = await createInvitation(user.id, baseInput);
 
     await saveInvitationAction(created.id, fullFormData());
@@ -81,6 +85,7 @@ describe("saveInvitationAction", () => {
   it("defaults omitted optional fields to empty strings or null", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const created = await createInvitation(user.id, baseInput);
     const fd = new FormData();
     fd.set("groomName", "Budi");
@@ -108,6 +113,7 @@ describe("saveInvitationAction", () => {
   it("treats an unparseable date string as null", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const created = await createInvitation(user.id, baseInput);
 
     await saveInvitationAction(created.id, fullFormData({ akadAt: "not-a-date", resepsiAt: "not-a-date-either" }));
@@ -121,6 +127,7 @@ describe("saveInvitationAction", () => {
   it("treats an empty date string as null", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const created = await createInvitation(user.id, baseInput);
 
     await saveInvitationAction(created.id, fullFormData({ akadAt: "", resepsiAt: "" }));
@@ -134,9 +141,20 @@ describe("saveInvitationAction", () => {
   it("rejects a submission missing the required groom and bride names", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const created = await createInvitation(user.id, baseInput);
     const fd = new FormData();
 
     await expect(saveInvitationAction(created.id, fd)).rejects.toThrow();
+  });
+});
+
+describe("saveInvitationAction without a package", () => {
+  it("refuses to write while the account is browsing for free", async () => {
+    setTestEnv();
+    attachTestDatabase();
+    const created = await createInvitation(user.id, baseInput);
+
+    await expect(saveInvitationAction(created.id, fullFormData())).rejects.toThrow("PLAN_REQUIRED");
   });
 });

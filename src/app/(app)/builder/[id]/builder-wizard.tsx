@@ -4,14 +4,22 @@ import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
-import { TEMPLATES } from "@/lib/invitations/schema";
+import { TEMPLATES, TEMPLATE_NOTES } from "@/lib/invitations/schema";
 import { setInvitationStatusAction } from "@/app/(app)/dashboard/actions";
 import { saveInvitationAction } from "./actions";
 import { GalleryManager } from "./gallery-manager";
+import { PaywallDialog } from "@/components/app/paywall-dialog";
 
 type Photo = { id: string; url: string };
 type Status = "draft" | "published";
-type Props = { id: string; status: Status; values: Record<string, string>; photos: Photo[] };
+type Props = {
+  id: string;
+  status: Status;
+  values: Record<string, string>;
+  photos: Photo[];
+  /** True for an account without a package: every step can be browsed and filled, nothing is saved. */
+  locked?: boolean;
+};
 
 const STEPS = [
   { key: "tema", label: "Tema", hint: "Tampilan undangan" },
@@ -21,12 +29,6 @@ const STEPS = [
   { key: "galeri", label: "Galeri foto", hint: "Foto prewedding" },
 ] as const;
 
-const TEMPLATE_NOTES: Record<string, string> = {
-  classic: "Serif tenang, tata letak simetris",
-  floral: "Ornamen bunga, warna hangat",
-  modern: "Tipografi besar, banyak ruang kosong",
-};
-
 function toLocalInput(ms: string): string {
   if (!ms) return "";
   const d = new Date(Number(ms));
@@ -34,10 +36,11 @@ function toLocalInput(ms: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function BuilderWizard({ id, status, values, photos }: Props) {
+export function BuilderWizard({ id, status, values, photos, locked = false }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [publishing, setPublishing] = useState(false);
+  const [paywall, setPaywall] = useState(false);
   const [template, setTemplate] = useState(values.template);
   // React resets an uncontrolled form once its Action settles, re-seeding every
   // field from the server props that are still in flight. Holding the fields in
@@ -55,6 +58,7 @@ export function BuilderWizard({ id, status, values, photos }: Props) {
   const isPublished = status === "published";
 
   async function saveAndContinue(fd: FormData) {
+    if (locked) return setPaywall(true);
     try {
       await saveInvitationAction(id, fd);
       setStep((s) => Math.min(STEPS.length - 1, s + 1));
@@ -64,6 +68,7 @@ export function BuilderWizard({ id, status, values, photos }: Props) {
   }
 
   async function changeStatus(next: Status) {
+    if (locked) return setPaywall(true);
     setPublishing(true);
     try {
       await setInvitationStatusAction(id, next);
@@ -176,7 +181,7 @@ export function BuilderWizard({ id, status, values, photos }: Props) {
           <div>
             <h2 className="wizard__title">Galeri foto</h2>
             <p className="wizard__lede">Foto tampil sebagai galeri di halaman undangan. Format JPG, PNG, atau WebP.</p>
-            <GalleryManager id={id} photos={photos} />
+            <GalleryManager id={id} photos={photos} onLocked={locked ? () => setPaywall(true) : undefined} />
             <div className="wizard__bar">
               <button type="button" className="btn btn--soft" onClick={() => setStep((s) => s - 1)}>
                 Sebelumnya
@@ -195,6 +200,7 @@ export function BuilderWizard({ id, status, values, photos }: Props) {
           </div>
         )}
       </section>
+      {paywall && <PaywallDialog feature="undangan" onClose={() => setPaywall(false)} />}
     </div>
   );
 }

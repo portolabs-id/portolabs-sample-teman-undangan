@@ -10,14 +10,16 @@ vi.mock("@/lib/auth/server", () => ({
 import { requireUser } from "@/lib/auth/server";
 import AppLayout from "@/app/(app)/layout";
 
+const USER = { id: "u1", email: "a@b.com", name: "Rafi" };
 describe("AppLayout", () => {
-  it("renders the header and children for a logged-in user", async () => {
-    vi.mocked(requireUser).mockResolvedValue({ id: "u1", email: "a@b.com" } as never);
+  it("wraps the page in the navigation rail, without locks on the menu", async () => {
+    vi.mocked(requireUser).mockResolvedValue(USER as never);
 
     render(await AppLayout({ children: <p>inner content</p> }));
 
-    expect(screen.getByText("Beranda")).toBeInTheDocument();
     expect(screen.getByText("inner content")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Menu utama" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Terkunci")).toBeNull();
   });
 
   it("propagates the redirect to /login when requireUser redirects", async () => {

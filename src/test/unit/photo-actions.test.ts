@@ -5,6 +5,7 @@ import { createInvitation } from "@/lib/invitations/queries";
 import { invitationInput } from "@/lib/invitations/schema";
 import { getDb } from "@/lib/db";
 import { photos } from "@/lib/db/schema";
+import { grantPlan } from "../support/plan";
 import { setTestEnv, attachTestBucket, attachTestDatabase } from "../support/env";
 import { getRevalidatedPaths, NotFoundError } from "../support/next";
 
@@ -28,6 +29,7 @@ describe("uploadPhotoAction", () => {
   it("throws NotFoundError for an unknown invitation", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     attachTestBucket();
     const fd = new FormData();
     fd.set("photo", jpegFile());
@@ -38,6 +40,7 @@ describe("uploadPhotoAction", () => {
   it("rejects when the photo field is not a file", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const fd = new FormData();
@@ -49,6 +52,7 @@ describe("uploadPhotoAction", () => {
   it("rejects an unsupported mime type", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const fd = new FormData();
@@ -60,6 +64,7 @@ describe("uploadPhotoAction", () => {
   it("rejects a file larger than 5MB", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const fd = new FormData();
@@ -71,6 +76,7 @@ describe("uploadPhotoAction", () => {
   it("rejects once the invitation already has 12 photos", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const db = await getDb();
@@ -86,6 +92,7 @@ describe("uploadPhotoAction", () => {
   it("writes the photo to R2, inserts a row with the next order and revalidates the builder path", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const bucket = attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const db = await getDb();
@@ -107,6 +114,7 @@ describe("uploadPhotoAction", () => {
   it("rolls back the R2 write when inserting the photo row fails", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const bucket = attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const db = await getDb();
@@ -129,6 +137,7 @@ describe("uploadPhotoAction", () => {
   it("still rethrows the original insert error when the rollback delete itself fails", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const bucket = attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const db = await getDb();
@@ -154,6 +163,7 @@ describe("deletePhotoAction", () => {
   it("throws NotFoundError for an unknown invitation", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     attachTestBucket();
 
     await expect(deletePhotoAction("no-such-id", "p1")).rejects.toBeInstanceOf(NotFoundError);
@@ -162,6 +172,7 @@ describe("deletePhotoAction", () => {
   it("returns silently when the photo row does not exist", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
 
@@ -172,6 +183,7 @@ describe("deletePhotoAction", () => {
   it("deletes the photo from R2 and the database, then revalidates the builder path", async () => {
     setTestEnv();
     attachTestDatabase();
+    await grantPlan(user.id);
     const bucket = attachTestBucket();
     const created = await createInvitation(user.id, baseInput);
     const db = await getDb();
@@ -184,5 +196,18 @@ describe("deletePhotoAction", () => {
     expect(rows).toHaveLength(0);
     expect(bucket.size()).toBe(0);
     expect(getRevalidatedPaths()).toEqual([`/builder/${created.id}`]);
+  });
+});
+
+describe("photo actions without a package", () => {
+  it("refuses to write while the account is browsing for free", async () => {
+    setTestEnv();
+    attachTestDatabase();
+    const created = await createInvitation(user.id, baseInput);
+
+    const fd = new FormData();
+    fd.set("photo", jpegFile());
+    await expect(uploadPhotoAction(created.id, fd)).rejects.toThrow("PLAN_REQUIRED");
+    await expect(deletePhotoAction(created.id, "p1")).rejects.toThrow("PLAN_REQUIRED");
   });
 });

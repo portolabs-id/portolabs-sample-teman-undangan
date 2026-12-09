@@ -1,12 +1,25 @@
 import { test, expect } from "@playwright/test";
-import { registerAccount, uniqueAccount } from "./support/account";
+import { registerAccount, registerOnly, uniqueAccount } from "./support/account";
 
 test.describe("authentication", () => {
-  test("registering a new account lands the user on a fresh draft invitation", async ({ page }) => {
+  test("registering a new account opens the onboarding wizard", async ({ page }) => {
+    await registerOnly(page);
+
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(page.getByText("1/6")).toBeVisible();
+  });
+
+  test("an account without an invitation is sent from the dashboard back to onboarding", async ({ page }) => {
+    await registerOnly(page);
+
+    await page.goto("/dashboard");
+
+    await expect(page).toHaveURL(/\/onboarding$/);
+  });
+
+  test("a new account with an active package can open the builder of its first draft", async ({ page }) => {
     await registerAccount(page);
 
-    // /dashboard had nothing to show for a brand-new account, so it redirected
-    // to /builder/new, which created and opened a draft.
     await expect(page).toHaveURL(/\/builder\/[^/]+$/);
     await expect(page.getByText("Draf", { exact: true })).toBeVisible();
   });

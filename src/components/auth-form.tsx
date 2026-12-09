@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { ArrowRight } from "lucide-react";
 import { signIn, signUp } from "@/lib/auth/client";
+import { onboardingPath, type Goal } from "@/lib/onboarding/goal";
 import { REGISTER_TURNSTILE_ACTION } from "@/lib/turnstile/actions";
 import { toast } from "sonner";
 
@@ -15,7 +16,14 @@ declare global {
   }
 }
 
-export function AuthForm({ mode, turnstileSiteKey }: { mode: "login" | "register"; turnstileSiteKey?: string | null }) {
+export function AuthForm({
+  mode, turnstileSiteKey, goal = "planner",
+}: {
+  mode: "login" | "register";
+  turnstileSiteKey?: string | null;
+  /** What the visitor registered for; carried on to the onboarding wizard. */
+  goal?: Goal;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const isRegister = mode === "register";
@@ -39,7 +47,8 @@ export function AuthForm({ mode, turnstileSiteKey }: { mode: "login" | "register
         window.turnstile?.reset();
         return;
       }
-      router.push("/dashboard");
+      // New accounts have no invitation yet: the onboarding wizard creates it.
+      router.push(isRegister ? onboardingPath(goal) : "/dashboard");
     } finally {
       setLoading(false);
     }

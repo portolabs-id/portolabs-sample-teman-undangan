@@ -1,0 +1,1 @@
+ALTER TABLE `plan_orders` ADD `payment_url` text;

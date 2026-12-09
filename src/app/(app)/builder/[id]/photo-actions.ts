@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/server";
 import { getInvitationForOwner } from "@/lib/invitations/queries";
 import { getDb } from "@/lib/db";
 import { photos } from "@/lib/db/schema";
+import { requirePlan } from "@/lib/plans/queries";
 import { extFromType, mediaKey, putPhoto, deletePhoto } from "@/lib/storage/r2";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -13,6 +14,7 @@ const MAX_PHOTOS = 12;
 
 export async function uploadPhotoAction(id: string, formData: FormData) {
   const user = await requireUser();
+  await requirePlan(user.id);
   const inv = await getInvitationForOwner(user.id, id);
   if (!inv) notFound();
 
@@ -46,6 +48,7 @@ export async function uploadPhotoAction(id: string, formData: FormData) {
 
 export async function deletePhotoAction(id: string, photoId: string) {
   const user = await requireUser();
+  await requirePlan(user.id);
   const inv = await getInvitationForOwner(user.id, id);
   if (!inv) notFound();
 

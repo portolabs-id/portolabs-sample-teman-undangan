@@ -58,4 +58,18 @@ describe("InvitationCard", () => {
       "Browser menolak menyalin. Buka undangan lalu salin dari address bar."
     );
   });
+
+  it("links to the preview of an unlocked invitation", () => {
+    render(<InvitationCard inv={draft} />);
+
+    expect(screen.getByRole("link", { name: "Pratinjau" })).toHaveAttribute("href", "/preview/inv-1");
+  });
+
+  it("links to the packages instead of previewing or publishing while locked", () => {
+    render(<InvitationCard inv={draft} locked />);
+
+    expect(screen.getByRole("link", { name: "Pratinjau" })).toHaveAttribute("href", "/dashboard/paket");
+    expect(screen.getByRole("link", { name: "Terbitkan" })).toHaveAttribute("href", "/dashboard/paket");
+    expect(screen.queryByRole("button", { name: "Terbitkan" })).not.toBeInTheDocument();
+  });
 });

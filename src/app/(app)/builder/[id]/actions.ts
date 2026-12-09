@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth/server";
 import { getInvitationForOwner, updateInvitation } from "@/lib/invitations/queries";
 import { invitationInput } from "@/lib/invitations/schema";
 import { notFound } from "next/navigation";
+import { requirePlan } from "@/lib/plans/queries";
 
 function num(v: FormDataEntryValue | null): number | null {
   if (!v || v === "") return null;
@@ -13,6 +14,7 @@ function num(v: FormDataEntryValue | null): number | null {
 
 export async function saveInvitationAction(id: string, formData: FormData) {
   const user = await requireUser();
+  await requirePlan(user.id);
   const existing = await getInvitationForOwner(user.id, id);
   if (!existing) notFound();
 

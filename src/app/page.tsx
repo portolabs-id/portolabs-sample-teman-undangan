@@ -1,36 +1,23 @@
 import Link from "next/link";
-import { PersonalInvite } from "@/components/landing/personal-invite";
+import { ArrowDown, Check } from "lucide-react";
 import { Brand } from "@/components/brand";
+import {
+  CalendarIcon, DocumentIcon, ExtrasIcon, GuestsIcon, HomeIcon, InviteIcon, MoneyIcon, MoodboardIcon,
+  PackageIcon, PlanIcon, RundownIcon, SavingsIcon, SurveyIcon, VendorIcon, type NavIcon,
+} from "@/components/app/nav-icons";
+import { PersonalInvite } from "@/components/landing/personal-invite";
+import { BudgetPhone, ChecklistPhone, DashboardPhone } from "@/components/landing/phone";
+import { PLANS, PLAN_KEYS, discountPercent, formatRupiah } from "@/lib/plans/config";
 
-const STATS = [
-  { value: "3 tema", label: "Classic, Floral, dan Modern, bisa diganti kapan saja" },
-  { value: "< 5 menit", label: "Dari daftar sampai link undangan siap dibagikan" },
-  { value: "Tanpa cetak", label: "Tidak ada kartu tersisa dan tidak ada ongkos kirim" },
-  { value: "1 link", label: "Satu tautan untuk semua tamu, tanpa aplikasi tambahan" },
-];
+const PLANNER = "/register";
+const INVITATION = "/register?tujuan=undangan";
 
-const OWNER_ADVANTAGES = [
-  { title: "Link tidak pernah berubah", body: "Ganti tema, foto, atau jam acara sesudah undangan tersebar. Tautan yang sudah dikirim tetap berlaku." },
-  { title: "Rekap kehadiran otomatis", body: "Jawaban tamu langsung terkumpul di dashboard, lengkap dengan jumlah orang, siap dipakai menghitung porsi katering." },
-  { title: "Ucapan tanpa moderasi manual", body: "Doa dan ucapan tampil di halaman undangan begitu tamu mengirimnya, tersimpan rapi untuk dibaca ulang." },
-  { title: "Terbuka di HP apa pun", body: "Halaman biasa di browser. Tamu tidak perlu memasang aplikasi atau membuat akun untuk membuka undangan." },
-  { title: "Terlindung dari bot", body: "Verifikasi Cloudflare Turnstile dan batas kiriman per menit menjaga daftar RSVP tetap berisi tamu sungguhan." },
-  { title: "Cepat dari mana saja", body: "Halaman disajikan dari jaringan Cloudflare, jadi undangan terbuka cepat baik dari kota besar maupun kampung halaman." },
-];
+type Item = { icon: NavIcon; title: string; body: string; tag?: string };
 
-const GUEST_FEATURES = [
-  { title: "Salam dengan namanya", body: "Link personal membuka undangan dengan nama tamu yang Anda kirimi." },
-  { title: "Hitung mundur", body: "Sisa waktu menuju akad berjalan langsung di halaman undangan." },
-  { title: "RSVP & ucapan", body: "Tamu mengisi kehadiran dan jumlah orang; ucapan tampil di bawahnya." },
-  { title: "Peta lokasi", body: "Tautan peta gedung, siap dibuka di aplikasi navigasi tamu." },
-  { title: "Galeri foto", body: "Foto prewedding tampil dalam galeri, bukan lampiran terpisah." },
-  { title: "Amplop digital", body: "Nomor rekening dengan tombol salin, tanpa tamu perlu mengetik ulang." },
-];
-
-const STEPS = [
-  { n: "01", title: "Isi data pasangan dan acara", body: "Nama, orang tua, akad, resepsi, alamat gedung, dan rekening hadiah." },
-  { n: "02", title: "Pilih tema dan unggah foto", body: "Tiga tema siap pakai. Ganti kapan saja tanpa mengubah link undangan." },
-  { n: "03", title: "Bagikan link ke tamu", body: "Kirim lewat WhatsApp dengan nama masing-masing. RSVP masuk ke dashboard." },
+const PILLARS = [
+  { href: "#planner", title: "Planner Pernikahan", body: "Checklist, budget, vendor, dan rundown hari-H" },
+  { href: "#undangan", title: "Undangan Digital", body: "3 tema, RSVP, galeri, dan amplop digital" },
+  { href: "#dasbor", title: "Dasbor Tamu", body: "Kehadiran dan ucapan tercatat otomatis" },
 ];
 
 const THEMES = [
@@ -39,101 +26,144 @@ const THEMES = [
   { name: "Modern", note: "Tipografi besar, banyak ruang kosong", sample: "DINDA & RAFI", className: "theme-card--modern" },
 ];
 
+const PLANNER_ITEMS: Item[] = [
+  { icon: PlanIcon, title: "Checklist lengkap", body: "Puluhan tugas dari setahun sebelum acara sampai sesudahnya. Tenggatnya dihitung dari tanggal pernikahan." },
+  { icon: CalendarIcon, title: "Kalender tenggat", body: "Semua tenggat tugas dan jatuh tempo pembayaran terlihat per bulan." },
+  { icon: SurveyIcon, title: "Survey vendor", body: "Bandingkan calon vendor berdampingan sebelum memutuskan." },
+  { icon: RundownIcon, title: "Rundown hari-H", body: "Susunan acara jam demi jam, supaya keluarga dan vendor memegang urutan yang sama." },
+  { icon: MoodboardIcon, title: "Moodboard", body: "Kumpulkan referensi untuk menjelaskan konsep acara ke vendor.", tag: "Premium" },
+];
+
+const MONEY_ITEMS: Item[] = [
+  { icon: MoneyIcon, title: "Budget per bagian", body: "Total budget dibagi ke venue, katering, dekorasi, dan lainnya. Yang sudah dibayar dan sisa tagihannya terlihat." },
+  { icon: SavingsIcon, title: "Tabungan", body: "Catat setoran dan pantau jaraknya ke target." },
+  { icon: VendorIcon, title: "Vendor dan kontak", body: "Nama, kontak, harga, dan sisa pelunasan tiap vendor di satu daftar." },
+  { icon: DocumentIcon, title: "Dokumen", body: "Kontrak, kuitansi, dan berkas nikah tersimpan bersama rencananya." },
+];
+
+const SHARE_ITEMS: Item[] = [
+  { icon: InviteIcon, title: "Link dengan nama tiap tamu", body: "Satu link untuk semua tamu, terbuka dengan nama masing-masing di sampulnya." },
+  { icon: GuestsIcon, title: "RSVP dan ucapan", body: "Tamu mengisi kehadiran dan jumlah orang, lalu menulis ucapan di bawahnya." },
+  { icon: PackageIcon, title: "Amplop digital", body: "Nomor rekening dengan tombol salin, tanpa tamu perlu mengetik ulang." },
+  { icon: ExtrasIcon, title: "Galeri, peta, dan hitung mundur", body: "Foto prewedding, tautan peta lokasi, dan sisa waktu menuju akad dalam satu halaman." },
+];
+
+const DASHBOARD_ITEMS: Item[] = [
+  { icon: HomeIcon, title: "Ringkasan di beranda", body: "Jumlah tamu, konfirmasi hadir, dan progres checklist terhitung begitu ada perubahan." },
+  { icon: GuestsIcon, title: "Kabar terbaru dari tamu", body: "RSVP dan ucapan terbaru muncul di beranda, tanpa rekap manual." },
+  { icon: PlanIcon, title: "Tugas berikutnya", body: "Tugas dengan tenggat terdekat selalu tampil paling atas." },
+  { icon: InviteIcon, title: "Link yang tidak berubah", body: "Ganti tema, foto, atau jam acara kapan saja. Link yang sudah tersebar tetap sama." },
+];
+
+const FAQ = [
+  {
+    q: "Bisa dicoba sebelum bayar?",
+    a: "Bisa. Setelah membuat akun, semua halaman terbuka untuk dilihat, lengkap dengan checklist yang sudah disusunkan. Menyimpan perubahan dan menerbitkan undangan terbuka setelah paket aktif.",
+  },
+  {
+    q: "Bayarnya sekali atau setiap bulan?",
+    a: "Sekali. Tidak ada langganan dan tidak ada perpanjangan otomatis; paket tetap aktif setelah hari pernikahan.",
+  },
+  {
+    q: "Satu paket untuk berapa undangan?",
+    a: "Satu paket berlaku untuk satu pernikahan dan satu undangan. Isi, tema, dan fotonya bisa diubah kapan saja tanpa mengganti link.",
+  },
+  {
+    q: "Tamu perlu memasang aplikasi?",
+    a: "Tidak. Undangan adalah halaman biasa yang terbuka di browser HP apa pun, dan tamu tidak perlu membuat akun.",
+  },
+  {
+    q: "Bisa naik ke Premium belakangan?",
+    a: "Bisa. Mulai dari Paket Utama, lalu ambil Premium dari halaman Paket saat Anda membutuhkan moodboard.",
+  },
+];
+
+function Actions({ className }: { className: string }) {
+  return (
+    <div className={className}>
+      <Link href={PLANNER} className="btn btn--solid btn--lg">Rencanakan pernikahan</Link>
+      <Link href={INVITATION} className="btn btn--outline btn--lg">Buat undangan</Link>
+    </div>
+  );
+}
+
+function ItemList({ items, grid }: { items: Item[]; grid?: boolean }) {
+  return (
+    <ul className={grid ? "lp-items lp-items--grid" : "lp-items"}>
+      {items.map((item) => (
+        <li key={item.title}>
+          <span className="lp-items__icon"><item.icon size={22} /></span>
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+            {item.tag && <small>{item.tag}</small>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Home() {
+  const entry = PLANS.utama;
   return (
     <div className="landing">
       <header className="landing__bar">
         <Brand />
+        <nav className="landing__links" aria-label="Bagian halaman">
+          <a href="#planner">Planner</a>
+          <a href="#undangan">Undangan</a>
+          <a href="#dasbor">Dasbor</a>
+          <a href="#harga">Harga</a>
+        </nav>
         <nav className="landing__nav">
           <Link href="/login" className="btn btn--soft">Masuk</Link>
-          <Link href="/register" className="btn btn--solid">Buat undangan</Link>
+          <Link href={PLANNER} className="btn btn--solid">Buat akun gratis</Link>
         </nav>
       </header>
 
       <main>
         <section className="shell hero">
           <div>
-            <p className="badge">Undangan pernikahan digital</p>
             <h1 className="hero__title">
-              Setiap tamu membuka undangan <span>dengan namanya sendiri</span>
+              Rencanakan pernikahan <span>sampai undangannya tersebar</span>
             </h1>
             <p className="hero__lede">
-              Isi data pernikahan, pilih tema, bagikan linknya lewat WhatsApp. Kehadiran dan ucapan
-              masuk ke dashboard Anda, tanpa rekap manual.
+              Dari budget pertama, checklist persiapan, sampai undangan yang menyapa tiap tamu dengan namanya.
+              Semuanya dari satu tempat.
             </p>
-            <div className="hero__actions">
-              <Link href="/register" className="btn btn--solid btn--lg">Buat undangan</Link>
-              <Link href="/login" className="btn btn--outline btn--lg">Saya sudah punya akun</Link>
-            </div>
-          </div>
-          <PersonalInvite />
-        </section>
-
-        <ul className="shell cell-grid cell-grid--4 stats">
-          {STATS.map((stat) => (
-            <li key={stat.value}>
-              <p className="stat__value">{stat.value}</p>
-              <p className="stat__label">{stat.label}</p>
-            </li>
-          ))}
-        </ul>
-
-        <section className="shell section">
-          <div className="section__head">
-            <h2 className="section__title">Yang tamu terima</h2>
-            <p className="section__lede">
-              Satu halaman berisi semua yang biasanya tersebar di kartu, pesan broadcast, dan
-              lampiran foto.
+            <Actions className="hero__actions" />
+            <ol className="lp-pillars">
+              {PILLARS.map((pillar, index) => (
+                <li key={pillar.href}>
+                  <a href={pillar.href}>
+                    <span className="lp-pillars__no">0{index + 1}</span>
+                    <span className="lp-pillars__text">
+                      <strong>{pillar.title}</strong>
+                      <small>{pillar.body}</small>
+                    </span>
+                    <ArrowDown size={18} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p className="hero__login">
+              <Link href="/login">Saya sudah punya akun</Link>
             </p>
           </div>
-          <ul className="cell-grid cell-grid--3">
-            {GUEST_FEATURES.map((feature) => (
-              <li key={feature.title} className="feature">
-                <h3>{feature.title}</h3>
-                <p>{feature.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="shell section">
-          <div className="section__head">
-            <h2 className="section__title">Kenapa lewat Teman Undangan</h2>
-            <p className="section__lede">
-              Sisi yang Anda urus sebagai tuan rumah: mengubah detail acara, membaca jawaban tamu,
-              dan memastikan undangan terbuka mulus di tangan siapa pun.
+          <div className="lp-stage lp-stage--hero">
+            <DashboardPhone />
+            <p className="lp-stat">
+              <strong>{formatRupiah(entry.price)}</strong>
+              <span>sekali bayar, tanpa langganan</span>
             </p>
           </div>
-          <ul className="cell-grid cell-grid--3">
-            {OWNER_ADVANTAGES.map((item) => (
-              <li key={item.title} className="feature">
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </li>
-            ))}
-          </ul>
         </section>
 
-        <section className="shell section">
-          <div className="section__head">
-            <h2 className="section__title">Tiga langkah sampai link siap</h2>
-          </div>
-          <ol className="cell-grid cell-grid--3">
-            {STEPS.map((step) => (
-              <li key={step.n} className="step">
-                <span className="step__n">{step.n}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="shell section">
-          <div className="section__head">
-            <h2 className="section__title">Tema</h2>
-            <p className="section__lede">Pilih satu sekarang, ganti kapan saja. Link undangan tetap sama.</p>
-          </div>
+        <section className="shell section lp-center">
+          <p className="lp-eyebrow">Tema undangan</p>
+          <h2 className="lp-title">3 tema undangan, <em>ganti kapan saja</em></h2>
+          <p className="section__lede">Pilih satu untuk mulai. Menggantinya tidak mengubah isi maupun link undangan.</p>
           <ul className="theme-grid">
             {THEMES.map((theme) => (
               <li key={theme.name} className={`theme-card ${theme.className}`}>
@@ -149,40 +179,114 @@ export default function Home() {
           </ul>
         </section>
 
+        <section id="planner" className="shell lp-split">
+          <div className="lp-stage"><ChecklistPhone /></div>
+          <div>
+            <p className="lp-eyebrow">Planner pernikahan</p>
+            <h2 className="lp-title">Selalu tahu <em>langkah</em> <b>berikutnya</b></h2>
+            <p className="section__lede">
+              Checklist disusunkan begitu tanggal pernikahan diisi. Tinggal centang, ubah, atau hapus yang tidak perlu.
+              Semuanya termasuk Paket Utama, kecuali yang bertanda Premium.
+            </p>
+            <ItemList items={PLANNER_ITEMS} />
+          </div>
+        </section>
+
+        <section className="shell lp-split lp-split--flip">
+          <div className="lp-stage lp-stage--warm"><BudgetPhone /></div>
+          <div>
+            <p className="lp-eyebrow">Biaya dan vendor</p>
+            <h2 className="lp-title">Setiap rupiah <em>ada</em> <b>catatannya</b></h2>
+            <p className="section__lede">
+              Budget ditanyakan saat mendaftar, lalu langsung dibagi ke tiap bagian sebagai titik awal.
+            </p>
+            <ItemList items={MONEY_ITEMS} />
+          </div>
+        </section>
+
+        <section id="undangan" className="shell lp-split">
+          <PersonalInvite />
+          <div>
+            <p className="lp-eyebrow">Undangan digital</p>
+            <h2 className="lp-title">Sebar ke tamu <em>dengan</em> <b>namanya</b></h2>
+            <p className="section__lede">Coba ketik sebuah nama di kartu undangan, lalu lihat link yang akan diterima tamu itu.</p>
+            <ItemList items={SHARE_ITEMS} />
+          </div>
+        </section>
+
+        <section id="dasbor" className="shell section lp-board">
+          <div>
+            <p className="lp-eyebrow">Dasbor</p>
+            <h2 className="lp-title">Pantau semuanya dari <em>satu</em> <b>dasbor</b></h2>
+            <p className="section__lede">Persiapan, tamu, dan undangan terangkum di satu halaman, dari HP maupun laptop.</p>
+          </div>
+          <ItemList items={DASHBOARD_ITEMS} grid />
+        </section>
+
+        <section id="harga" className="shell section lp-center">
+          <p className="lp-eyebrow">Daftar harga</p>
+          <h2 className="lp-title">Sekali bayar, <em>sampai</em> <b>hari pernikahan</b></h2>
+          <p className="section__lede">Daftar dan lihat semua halaman tanpa bayar. Pilih paket saat Anda siap.</p>
+          <ul className="plans">
+            {PLAN_KEYS.map((key) => {
+              const info = PLANS[key];
+              return (
+                <li key={key} className="plan">
+                  <h3>{info.label}</h3>
+                  <p className="plan__tagline">{info.tagline}</p>
+                  <p className="paywall__price">
+                    <strong>{formatRupiah(info.price)}</strong>
+                    <span>sekali bayar</span>
+                    <s>{formatRupiah(info.wasPrice)}</s>
+                    <em>Hemat {discountPercent(info)}%</em>
+                  </p>
+                  <ul className="paywall__perks">
+                    {info.perks.map((perk) => (
+                      <li key={perk}>
+                        <Check size={15} strokeWidth={2.6} aria-hidden="true" />
+                        <span>{perk}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href={PLANNER} className="btn btn--solid btn--lg btn--block">Mulai dengan {info.label}</Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="shell section lp-faq">
+          <h2 className="lp-title">Yang sering <em>ditanyakan</em></h2>
+          <div>
+            {FAQ.map((item) => (
+              <details key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         <section className="shell">
           <div className="closing">
-            <h2>Undangan pertama Anda bisa jadi malam ini</h2>
-            <p>Buat akun, isi data acara, lalu bagikan link personal ke tamu pertama Anda.</p>
-            <Link href="/register" className="btn btn--solid btn--lg">Buat undangan</Link>
+            <h2>Mulai dari tanggalnya, sisanya disusun pelan-pelan</h2>
+            <p>Buat akun, lalu mulai dari yang Anda butuhkan lebih dulu: rencananya atau undangannya.</p>
+            <Actions className="closing__actions" />
           </div>
         </section>
       </main>
 
       <footer className="landing__foot">
-        <div className="shell cell-grid cell-grid--4">
+        <div className="shell lp-foot">
           <div>
             <Brand />
-            <p>Undangan pernikahan digital dengan link personal untuk setiap tamu.</p>
+            <p>Planner pernikahan dan undangan digital dengan link personal untuk setiap tamu.</p>
           </div>
-          <div>
-            <h3>Produk</h3>
-            <ul>
-              <li><Link href="/register">Buat undangan</Link></li>
-              <li><Link href="/login">Masuk ke dashboard</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3>Fitur</h3>
-            <ul>
-              <li>RSVP dan buku ucapan</li>
-              <li>Galeri foto</li>
-              <li>Amplop digital</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Teknologi</h3>
-            <p>Berjalan di Cloudflare Workers, D1, R2, dan KV.</p>
-          </div>
+          <nav aria-label="Tautan kaki halaman">
+            <Link href={PLANNER}>Rencanakan pernikahan</Link>
+            <Link href={INVITATION}>Buat undangan</Link>
+            <Link href="/login">Masuk ke dashboard</Link>
+          </nav>
         </div>
         <div className="foot-note">
           <span>© {new Date().getFullYear()} Teman Undangan</span>

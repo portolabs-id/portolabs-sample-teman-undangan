@@ -77,4 +77,25 @@ describe("GalleryManager", () => {
 
     await waitFor(() => expect(deletePhotoAction).toHaveBeenCalledWith("i1", "p1", expect.any(FormData)));
   });
+
+  it("calls onLocked instead of uploading or deleting when the builder is locked", async () => {
+    const user = userEvent.setup();
+    const onLocked = vi.fn();
+    vi.mocked(uploadPhotoAction).mockClear();
+    vi.mocked(deletePhotoAction).mockClear();
+    const { container } = render(
+      <GalleryManager id="i1" photos={[{ id: "p1", url: "/api/media/g1.jpg" }]} onLocked={onLocked} />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Hapus foto" }));
+    await waitFor(() => expect(onLocked).toHaveBeenCalledTimes(1));
+
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(input, new File(["data"], "photo.png", { type: "image/png" }));
+    fireEvent.submit(input.closest("form")!);
+    await waitFor(() => expect(onLocked).toHaveBeenCalledTimes(2));
+
+    expect(uploadPhotoAction).not.toHaveBeenCalled();
+    expect(deletePhotoAction).not.toHaveBeenCalled();
+  });
 });

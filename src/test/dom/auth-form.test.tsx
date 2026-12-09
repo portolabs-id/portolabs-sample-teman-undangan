@@ -89,7 +89,19 @@ describe("AuthForm", () => {
     expect(signIn.email).toHaveBeenCalledWith({ email: "guest@example.com", password: "supersecret" });
   });
 
-  it("sends the name and empty turnstile token on a successful register submit without a site key", async () => {
+  it("carries the invitation goal on to the onboarding wizard", async () => {
+    const user = userEvent.setup();
+    vi.mocked(signUp.email).mockResolvedValue({ data: {}, error: null } as never);
+    render(<AuthForm mode="register" goal="undangan" />);
+
+    await fillCommonFields(user);
+    await user.type(screen.getByLabelText("Nama"), "Rafi");
+    await user.click(screen.getByRole("button", { name: "Daftar" }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding?tujuan=undangan"));
+  });
+
+  it("sends the name and empty turnstile token, then opens the onboarding wizard, on a successful register without a site key", async () => {
     const user = userEvent.setup();
     vi.mocked(signUp.email).mockResolvedValue({ error: null } as unknown as Awaited<
       ReturnType<typeof signUp.email>
@@ -99,7 +111,7 @@ describe("AuthForm", () => {
     await user.type(screen.getByLabelText("Nama"), "Budi Santoso");
     await user.click(screen.getByRole("button", { name: "Daftar" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding"));
     expect(signUp.email).toHaveBeenCalledWith(
       { email: "guest@example.com", password: "supersecret", name: "Budi Santoso" },
       { headers: { "x-turnstile-token": "" } }
@@ -123,7 +135,7 @@ describe("AuthForm", () => {
     await user.type(screen.getByLabelText("Nama"), "Budi Santoso");
     await user.click(screen.getByRole("button", { name: "Daftar" }));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding"));
     expect(signUp.email).toHaveBeenCalledWith(
       { email: "guest@example.com", password: "supersecret", name: "Budi Santoso" },
       { headers: { "x-turnstile-token": "turnstile-token-abc" } }

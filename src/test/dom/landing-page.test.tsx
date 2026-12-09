@@ -1,71 +1,110 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import Home from "@/app/page";
 
 describe("Home", () => {
-  it("renders the header, hero, and CTA links", () => {
-    render(<Home />);
-    expect(screen.getAllByText("Buat undangan").length).toBeGreaterThan(0);
-    expect(screen.getByText("Masuk")).toBeInTheDocument();
-    expect(screen.getByText("Saya sudah punya akun")).toBeInTheDocument();
+  it("opens with the pitch, two ways in and the entry price", () => {
+    const { container } = render(<Home />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      "Rencanakan pernikahan sampai undangannya tersebar",
+    );
+    const links = [...container.querySelectorAll(".hero__actions a")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["Rencanakan pernikahan", "/register"],
+      ["Buat undangan", "/register?tujuan=undangan"],
+    ]);
+    expect(container.querySelector(".lp-stat")).toHaveTextContent("Rp30.000sekali bayar, tanpa langganan");
+    expect(screen.getByRole("link", { name: "Saya sudah punya akun" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Masuk" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Buat akun gratis" })).toHaveAttribute("href", "/register");
   });
 
-  it("renders every stat", () => {
-    render(<Home />);
-    expect(screen.getByText("3 tema")).toBeInTheDocument();
-    expect(screen.getByText("< 5 menit")).toBeInTheDocument();
-    expect(screen.getByText("Tanpa cetak")).toBeInTheDocument();
-    expect(screen.getByText("1 link")).toBeInTheDocument();
+  it("numbers the three pillars and links each to its section", () => {
+    const { container } = render(<Home />);
+
+    const pillars = [...container.querySelectorAll(".lp-pillars a")];
+    expect(pillars.map((a) => a.getAttribute("href"))).toEqual(["#planner", "#undangan", "#dasbor"]);
+    expect(pillars[0]).toHaveTextContent("01Planner Pernikahan");
+    expect(pillars[2]).toHaveTextContent("03Dasbor Tamu");
   });
 
-  it("renders every guest feature", () => {
-    render(<Home />);
-    expect(screen.getByText("Salam dengan namanya")).toBeInTheDocument();
-    expect(screen.getByText("Hitung mundur")).toBeInTheDocument();
-    expect(screen.getByText("RSVP & ucapan")).toBeInTheDocument();
-    expect(screen.getByText("Peta lokasi")).toBeInTheDocument();
-    expect(screen.getAllByText("Galeri foto").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Amplop digital").length).toBeGreaterThan(0);
+  it("links the header to the sections of the page", () => {
+    const { container } = render(<Home />);
+
+    const nav = within(screen.getByRole("navigation", { name: "Bagian halaman" }));
+    for (const [name, id] of [["Planner", "planner"], ["Undangan", "undangan"], ["Dasbor", "dasbor"], ["Harga", "harga"]]) {
+      expect(nav.getByRole("link", { name })).toHaveAttribute("href", `#${id}`);
+      expect(container.querySelector(`section#${id}`)).not.toBeNull();
+    }
   });
 
-  it("renders every owner advantage", () => {
+  it("shows the three themes", () => {
     render(<Home />);
-    expect(screen.getByText("Link tidak pernah berubah")).toBeInTheDocument();
-    expect(screen.getByText("Rekap kehadiran otomatis")).toBeInTheDocument();
-    expect(screen.getByText("Ucapan tanpa moderasi manual")).toBeInTheDocument();
-    expect(screen.getByText("Terbuka di HP apa pun")).toBeInTheDocument();
-    expect(screen.getByText("Terlindung dari bot")).toBeInTheDocument();
-    expect(screen.getByText("Cepat dari mana saja")).toBeInTheDocument();
-  });
 
-  it("renders every step", () => {
-    render(<Home />);
-    expect(screen.getByText("01")).toBeInTheDocument();
-    expect(screen.getByText("Isi data pasangan dan acara")).toBeInTheDocument();
-    expect(screen.getByText("02")).toBeInTheDocument();
-    expect(screen.getByText("Pilih tema dan unggah foto")).toBeInTheDocument();
-    expect(screen.getByText("03")).toBeInTheDocument();
-    expect(screen.getByText("Bagikan link ke tamu")).toBeInTheDocument();
-  });
-
-  it("renders every theme card", () => {
-    render(<Home />);
-    expect(screen.getByText("Classic")).toBeInTheDocument();
-    expect(screen.getByText("Serif tenang, tata letak simetris")).toBeInTheDocument();
-    expect(screen.getByText("Floral")).toBeInTheDocument();
-    expect(screen.getByText("Ornamen bunga, warna hangat")).toBeInTheDocument();
-    expect(screen.getByText("Modern")).toBeInTheDocument();
-    expect(screen.getByText("Tipografi besar, banyak ruang kosong")).toBeInTheDocument();
-    expect(screen.getAllByText("Dinda & Rafi").length).toBeGreaterThan(0);
+    for (const theme of ["Classic", "Floral", "Modern"]) {
+      expect(screen.getByRole("heading", { name: theme })).toBeInTheDocument();
+    }
     expect(screen.getByText("DINDA & RAFI")).toBeInTheDocument();
   });
 
-  it("renders the closing CTA and footer with the current year", () => {
-    render(<Home />);
-    expect(screen.getByText("Undangan pertama Anda bisa jadi malam ini")).toBeInTheDocument();
+  it("walks through the planner, the costs, the invitation and the dashboard", () => {
+    const { container } = render(<Home />);
+
+    for (const title of [
+      "Selalu tahu langkah berikutnya", "Setiap rupiah ada catatannya", "Sebar ke tamu dengan namanya",
+      "Pantau semuanya dari satu dasbor",
+    ]) {
+      expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+    }
+    expect(container.querySelectorAll(".lp-items")).toHaveLength(4);
+    expect(container.querySelectorAll(".lp-items > li")).toHaveLength(17);
+    const moodboard = screen.getByRole("heading", { name: "Moodboard" }).closest("li")!;
+    expect(within(moodboard).getByText("Premium")).toBeInTheDocument();
+    // Only what differs from the base package carries a label.
+    expect(container.querySelectorAll(".lp-items small")).toHaveLength(1);
+    expect(container.querySelectorAll(".lp-items--grid > li")).toHaveLength(4);
+    expect(screen.getByRole("heading", { name: "Amplop digital" })).toBeInTheDocument();
+  });
+
+  it("draws decorative phones for the app screens", () => {
+    const { container } = render(<Home />);
+
+    const phones = container.querySelectorAll(".phone");
+    expect(phones).toHaveLength(3);
+    expect([...phones].every((phone) => phone.getAttribute("aria-hidden") === "true")).toBe(true);
+    expect(container.querySelectorAll(".phone__bar .is-active")).toHaveLength(3);
+    expect(container.querySelectorAll(".phone__rows--check .is-done")).toHaveLength(2);
+  });
+
+  it("shows both packages with their prices", () => {
+    const { container } = render(<Home />);
+
+    const plans = container.querySelectorAll("#harga .plan");
+    expect(plans).toHaveLength(2);
+    expect(plans[0]).toHaveTextContent("Paket Utama");
+    expect(plans[0]).toHaveTextContent("Rp150.000");
+    expect(plans[0]).toHaveTextContent("Hemat 80%");
+    expect(plans[1]).toHaveTextContent("Rp50.000");
+    expect(screen.getByRole("link", { name: "Mulai dengan Premium" })).toHaveAttribute("href", "/register");
+  });
+
+  it("answers the common questions", () => {
+    const { container } = render(<Home />);
+
+    expect(container.querySelectorAll(".lp-faq details")).toHaveLength(5);
+    expect(screen.getByText("Bisa dicoba sebelum bayar?")).toBeInTheDocument();
+  });
+
+  it("closes with both ways in and a footer with the current year", () => {
+    const { container } = render(<Home />);
+
+    expect(screen.getByRole("heading", { name: "Mulai dari tanggalnya, sisanya disusun pelan-pelan" })).toBeInTheDocument();
+    expect(container.querySelectorAll(".closing__actions a")).toHaveLength(2);
     expect(screen.getByText(`© ${new Date().getFullYear()} Teman Undangan`)).toBeInTheDocument();
     expect(screen.getByText("temanundangan.portolabs.id")).toBeInTheDocument();
-    expect(screen.getByText("RSVP dan buku ucapan")).toBeInTheDocument();
-    expect(screen.getByText("Berjalan di Cloudflare Workers, D1, R2, dan KV.")).toBeInTheDocument();
+    const foot = within(screen.getByRole("navigation", { name: "Tautan kaki halaman" }));
+    expect(foot.getByRole("link", { name: "Buat undangan" })).toHaveAttribute("href", "/register?tujuan=undangan");
+    expect(container.querySelector(".badge")).toBeNull();
   });
 });

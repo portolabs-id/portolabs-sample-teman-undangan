@@ -23,7 +23,7 @@ vi.mock("next/script", () => ({
 // from Object.keys(), which a getter-only Proxy would report as empty.
 vi.mock("next/font/google", () => {
   const font = () => ({ variable: "--font-test", className: "font-test", style: { fontFamily: "test" } });
-  return { Fraunces: font, Geist_Mono: font, Plus_Jakarta_Sans: font };
+  return { Cormorant_Garamond: font, Fraunces: font, Geist_Mono: font, Pinyon_Script: font, Plus_Jakarta_Sans: font };
 });
 
 afterEach(() => cleanup());

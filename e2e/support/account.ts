@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type Page, expect } from "@playwright/test";
+import { type Browser, type Page, expect } from "@playwright/test";
 
 export type Account = { email: string; password: string; name: string };
 
@@ -17,27 +17,107 @@ export function uniqueAccount(namePrefix = "Tamu Uji"): Account {
 
 /**
  * Registers a brand-new account through the public /register form and waits
- * for the app to land the user logged in. A fresh account has no invitation,
- * so /dashboard bounces it through /builder/new into an auto-created draft at
- * /builder/<id> — that final URL is what we wait for.
+ * for the onboarding wizard, where every new account lands.
  *
  * Turnstile verification is skipped server-side locally (no TURNSTILE_SECRET_KEY),
  * so the widget, if it renders at all, is ignored here.
  */
-export async function registerAccount(
-  page: Page,
-  account: Account = uniqueAccount(),
-): Promise<Account & { invitationId: string }> {
+export async function registerOnly(page: Page, account: Account = uniqueAccount()): Promise<Account> {
   await page.goto("/register");
   await page.getByLabel("Nama").fill(account.name);
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Kata sandi").fill(account.password);
   await page.getByRole("button", { name: "Daftar" }).click();
-  // The redirect chain briefly passes through /builder/new before the draft
-  // is created and the final /builder/<id> URL settles.
-  await expect(page).toHaveURL(/\/builder\/(?!new(?:$|\/))[^/]+$/, { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/onboarding$/, { timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Siapa yang menikah?" })).toBeVisible();
+  return account;
+}
+
+/**
+ * Walks the onboarding wizard with the couple's names only, leaving every
+ * optional step untouched. Ends on the dashboard and returns the id of the
+ * draft invitation it created.
+ */
+export async function completeOnboarding(
+  page: Page,
+  names: { groomName: string; brideName: string } = { groomName: "Mempelai Pria", brideName: "Mempelai Wanita" },
+): Promise<string> {
+  await page.getByLabel("Nama mempelai pria").fill(names.groomName);
+  await page.getByLabel("Nama mempelai wanita").fill(names.brideName);
+  for (const title of [
+    "Kapan hari bahagianya?",
+    "Di mana acaranya?",
+    "Tampilannya seperti apa?",
+    "Mau menerima amplop digital?",
+    "Berapa budget pernikahannya?",
+    "Checklist-nya mau disusunkan?",
+  ]) {
+    await page.getByRole("button", { name: "Lanjut" }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Mulai rencanakan" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 20_000 });
+  const href = await page.getByRole("link", { name: "Buka builder" }).getAttribute("href");
+  if (!href) throw new Error("Builder link not found on the dashboard");
+  return href.split("/").pop()!;
+}
+
+/** Must be listed in ADMIN_EMAILS (.dev.vars) for the server under test. */
+const ADMIN: Account = { email: "e2e-admin@example.test", password: PASSWORD, name: "Admin Uji" };
+
+/**
+ * Buys Paket Utama the way a customer does: the account on `page` asks for the
+ * package, then the admin confirms the payment from a second browser context.
+ */
+export async function activatePlan(page: Page, account: Pick<Account, "email">) {
+  await page.goto("/dashboard/paket");
+  await page.getByRole("button", { name: "Ambil Paket Utama" }).click();
+  await expect(page.getByRole("button", { name: "Menunggu konfirmasi" })).toBeVisible();
+
+  const browser = page.context().browser() as Browser;
+  const context = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  const admin = await context.newPage();
+  try {
+    // The admin account is shared by every test: whoever runs first registers it.
+    await admin.goto("/register");
+    await admin.getByLabel("Nama").fill(ADMIN.name);
+    await admin.getByLabel("Email").fill(ADMIN.email);
+    await admin.getByLabel("Kata sandi").fill(ADMIN.password);
+    await admin.getByRole("button", { name: "Daftar" }).click();
+    const registered = await admin
+      .waitForURL(/\/onboarding$/, { timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!registered) {
+      await loginAccount(admin, ADMIN);
+      await admin.waitForURL(/\/(onboarding|dashboard)$/, { timeout: 20_000 });
+    }
+
+    await admin.goto("/admin");
+    const order = admin.getByRole("listitem").filter({ hasText: account.email });
+    await order.getByRole("button", { name: "Aktifkan" }).click();
+    await expect(order).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+
+  await page.reload();
+  await expect(page.getByText("Paket aktif")).toBeVisible();
+}
+
+/**
+ * Registers a fresh account, finishes onboarding and activates Paket Utama,
+ * ending on the builder of its first draft.
+ */
+export async function registerAccount(
+  page: Page,
+  account: Account = uniqueAccount(),
+): Promise<Account & { invitationId: string }> {
+  await registerOnly(page, account);
+  const invitationId = await completeOnboarding(page);
+  await activatePlan(page, account);
+  await page.goto(`/builder/${invitationId}`);
   await page.waitForLoadState("networkidle");
-  const invitationId = new URL(page.url()).pathname.split("/").pop()!;
   return { ...account, invitationId };
 }
 

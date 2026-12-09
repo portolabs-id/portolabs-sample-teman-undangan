@@ -30,9 +30,9 @@ describe("RootLayout", () => {
     expect(html.getAttribute("lang")).toBe("id");
     expect(html.className).toContain("h-full");
     expect(html.className).toContain("antialiased");
-    // The local next/font/google mock returns "--font-test" for all three
-    // fonts, so the three variable classes collapse to three occurrences.
-    expect(html.className.match(/--font-test/g)).toHaveLength(3);
+    // The local next/font/google mock returns "--font-test" for all five
+    // fonts, so the five variable classes collapse to five occurrences.
+    expect(html.className.match(/--font-test/g)).toHaveLength(5);
 
     const body = document.body;
     expect(body.className).toBe("min-h-full flex flex-col");
@@ -42,7 +42,7 @@ describe("RootLayout", () => {
   });
 
   it("exposes metadata for the app", () => {
-    expect(metadata.title).toBe("Teman Undangan — undangan pernikahan digital");
+    expect(metadata.title).toBe("Teman Undangan: planner dan undangan pernikahan digital");
     expect(metadata.openGraph).toMatchObject({ title: "Teman Undangan", type: "website" });
   });
 });

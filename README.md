@@ -239,6 +239,10 @@ pinned wrangler and its entrypoint is `wrangler deploy`.
 | `TURNSTILE_SITE_KEY` | `vars` in `wrangler.jsonc` | Public Turnstile site key. Empty string disables the widget and skips token verification |
 | `TURNSTILE_HOSTNAMES` | `vars` in `wrangler.jsonc` | Comma-separated hostnames accepted in the siteverify response. Never include `localhost` in production |
 | `TURNSTILE_SECRET_KEY` | `.dev.vars` (local) / `wrangler secret` (prod) | Turnstile secret key used for siteverify |
+| `ADMIN_EMAILS` | `.dev.vars` (local) / `wrangler secret` (prod) | Comma-separated emails allowed to open `/admin` and activate package orders. Unset means nobody can |
+| `FLIP_SECRET_KEY` | `.dev.vars` (local) / `wrangler secret` (prod) | Flip for Business secret key. With it, "Ambil paket" opens a Flip payment link and the callback activates the package. Unset means orders wait for an admin |
+| `FLIP_VALIDATION_TOKEN` | `.dev.vars` (local) / `wrangler secret` (prod) | Validation token from the Flip dashboard, checked on every callback to `/api/flip/callback` |
+| `FLIP_API_URL` | `.dev.vars` (local) / `wrangler secret` (prod) | Flip API base URL. Defaults to the sandbox (`https://bigflip.id/big_sandbox_api`); production is `https://bigflip.id/api` |
 
 ### Turnstile
 
