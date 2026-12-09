@@ -67,6 +67,17 @@ describe("Home", () => {
     expect(screen.getByRole("heading", { name: "Amplop digital" })).toBeInTheDocument();
   });
 
+  it("shows a recording of the real invitation page instead of a mock-up", () => {
+    render(<Home />);
+
+    const shot = screen.getByRole("img", { name: /^Halaman undangan Rafi Pratama dan Dinda Kirana/ });
+    expect(shot).toHaveAttribute("src", "/landing/undangan-nama-tamu.gif");
+    expect(shot).toHaveAttribute("width", "600");
+    expect(shot).toHaveAttribute("height", "688");
+    expect(screen.getByText("Rekaman halaman undangan asli, dibuka lewat link tiga tamu.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Tulis nama tamu")).toBeNull();
+  });
+
   it("draws decorative phones for the app screens", () => {
     const { container } = render(<Home />);
 

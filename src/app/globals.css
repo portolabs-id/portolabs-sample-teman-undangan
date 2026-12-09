@@ -2032,3 +2032,8 @@ button.rail__link { width: 100%; border: 0; background: none; font-family: inher
   .landing__bar .brand { font-size: 0.95rem; min-width: 0; }
   .landing__nav .btn { padding-inline: 0.9rem; font-size: 0.85rem; }
 }
+
+/* Recording of the real invitation page */
+.lp-shot { margin: 0; display: grid; gap: 0.75rem; justify-items: center; }
+.lp-shot img { width: min(100%, 26rem); height: auto; border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--card-shadow); }
+.lp-shot figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; }

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, Check } from "lucide-react";
 import { Brand } from "@/components/brand";
@@ -5,7 +6,6 @@ import {
   CalendarIcon, DocumentIcon, ExtrasIcon, GuestsIcon, HomeIcon, InviteIcon, MoneyIcon, MoodboardIcon,
   PackageIcon, PlanIcon, RundownIcon, SavingsIcon, SurveyIcon, VendorIcon, type NavIcon,
 } from "@/components/app/nav-icons";
-import { PersonalInvite } from "@/components/landing/personal-invite";
 import { BudgetPhone, ChecklistPhone, DashboardPhone } from "@/components/landing/phone";
 import { PLANS, PLAN_KEYS, discountPercent, formatRupiah } from "@/lib/plans/config";
 
@@ -205,11 +205,20 @@ export default function Home() {
         </section>
 
         <section id="undangan" className="shell lp-split">
-          <PersonalInvite />
+          <figure className="lp-shot">
+            <Image
+              src="/landing/undangan-nama-tamu.gif"
+              alt="Halaman undangan Rafi Pratama dan Dinda Kirana yang sama dibuka tiga tamu berbeda; baris Kepada Yth. berganti dari Bapak Hartono, Ibu Ratna Sari, ke Budi Santoso."
+              width={600}
+              height={688}
+              unoptimized
+            />
+            <figcaption>Rekaman halaman undangan asli, dibuka lewat link tiga tamu.</figcaption>
+          </figure>
           <div>
             <p className="lp-eyebrow">Undangan digital</p>
             <h2 className="lp-title">Sebar ke tamu <em>dengan</em> <b>namanya</b></h2>
-            <p className="section__lede">Coba ketik sebuah nama di kartu undangan, lalu lihat link yang akan diterima tamu itu.</p>
+            <p className="section__lede">Satu undangan, satu link per tamu. Nama di baris Kepada Yth. mengikuti link yang dibuka.</p>
             <ItemList items={SHARE_ITEMS} />
           </div>
         </section>
