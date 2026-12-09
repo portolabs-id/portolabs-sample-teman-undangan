@@ -5,7 +5,10 @@ import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Brand } from "@/components/brand";
 import { DatePicker, toIsoDate } from "@/components/onboarding/date-picker";
-import { TEMPLATES, TEMPLATE_NOTES, type OnboardingInput } from "@/lib/invitations/schema";
+import { type OnboardingInput } from "@/lib/invitations/schema";
+import { DEFAULT_THEME_ID, THEMES, getTheme, type Theme } from "@/lib/themes/catalog";
+import { ThemeThumb } from "@/components/templates/theme-thumb";
+import { TierBadge } from "@/components/themes/tier-badge";
 import type { Goal } from "@/lib/onboarding/goal";
 import { completeOnboardingAction } from "./actions";
 
@@ -63,7 +66,7 @@ type Draft = {
   venueName: string;
   venueAddress: string;
   mapsUrl: string;
-  template: (typeof TEMPLATES)[number];
+  template: string;
   wantsGift: boolean;
   giftBankName: string;
   giftAccountNumber: string;
@@ -82,7 +85,7 @@ const EMPTY_DRAFT: Draft = {
   venueName: "",
   venueAddress: "",
   mapsUrl: "",
-  template: "classic",
+  template: DEFAULT_THEME_ID,
   wantsGift: false,
   giftBankName: "",
   giftAccountNumber: "",
@@ -118,6 +121,14 @@ function toMs(date: string, time: string): number | null {
   return Number.isNaN(ms) ? null : ms;
 }
 
+const BASIC_THEMES = THEMES.filter((theme) => theme.tier === "dasar");
+
+/** The basic themes, led by the one picked on `/tema` when that one is not among them. */
+function pickerThemes(initial: string | undefined): Theme[] {
+  if (!initial || BASIC_THEMES.some((theme) => theme.id === initial)) return BASIC_THEMES;
+  return [getTheme(initial), ...BASIC_THEMES];
+}
+
 function firstWord(name: string): string {
   return name.trim().split(/\s+/)[0];
 }
@@ -149,10 +160,10 @@ function buildPayload(draft: Draft): OnboardingInput {
  * invitation: nothing is written for someone who leaves halfway. It ends on
  * the dashboard, or in the builder for a visitor who came for the invitation.
  */
-export function OnboardingWizard({ goal = "planner" }: { goal?: Goal }) {
+export function OnboardingWizard({ goal = "planner", initialTemplate }: { goal?: Goal; initialTemplate?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<Draft>({ ...EMPTY_DRAFT, template: initialTemplate ?? DEFAULT_THEME_ID });
   const [today] = useState(todayIso);
   const [pending, startTransition] = useTransition();
 
@@ -245,24 +256,31 @@ export function OnboardingWizard({ goal = "planner" }: { goal?: Goal }) {
           )}
 
           {current.key === "tema" && (
-            <div className="template-picker">
-              {TEMPLATES.map((t) => (
-                <label key={t} className={`template-option ${draft.template === t ? "is-selected" : ""}`}>
-                  <input
-                    type="radio"
-                    name="template"
-                    value={t}
-                    checked={draft.template === t}
-                    onChange={() => update("template", t)}
-                  />
-                  <span className={`template-option__preview theme-card--${t}`} aria-hidden="true">
-                    {firstWord(draft.groomName)} &amp; {firstWord(draft.brideName)}
-                  </span>
-                  <span className="template-option__name">{t}</span>
-                  <span className="template-option__note">{TEMPLATE_NOTES[t]}</span>
-                </label>
-              ))}
-            </div>
+            <>
+              <div className="template-picker template-picker--many">
+                {pickerThemes(initialTemplate).map((theme) => (
+                  <label key={theme.id} className={`template-option ${draft.template === theme.id ? "is-selected" : ""}`}>
+                    <input
+                      type="radio"
+                      name="template"
+                      value={theme.id}
+                      checked={draft.template === theme.id}
+                      onChange={() => update("template", theme.id)}
+                    />
+                    <ThemeThumb theme={theme} label={`${firstWord(draft.groomName)} & ${firstWord(draft.brideName)}`} />
+                    <span className="template-option__name">
+                      {theme.name}
+                      <TierBadge tier={theme.tier} />
+                    </span>
+                    <span className="template-option__note">{theme.note}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="template-option__more">
+                Ada {THEMES.length} tema. Sisanya bisa dipilih nanti saat menyunting undangan.{" "}
+                <a href="/tema" target="_blank" rel="noreferrer">Lihat semua tema</a>
+              </p>
+            </>
           )}
 
           {current.key === "amplop" && (

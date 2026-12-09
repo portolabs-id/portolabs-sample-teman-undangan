@@ -1,0 +1,332 @@
+/*
+ * Invitation themes. A theme is data (src/lib/themes/catalog.ts): its palette
+ * arrives as --tu-* custom properties, and its fonts, hero layout, pattern and
+ * card style as data attributes. These rules are unlayered on purpose, so they
+ * win over the utility classes the shared sections carry.
+ */
+
+:is(.tu, .tu-thumb) {
+  --tu-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+  --tu-p: color-mix(in srgb, var(--tu-accent) 16%, transparent);
+  background-color: var(--tu-bg);
+  color: var(--tu-ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+:is(.tu, .tu-thumb)[data-heading="klasik"] { --tu-heading: var(--font-cormorant), ui-serif, Georgia, serif; }
+:is(.tu, .tu-thumb)[data-heading="tulis"] { --tu-heading: var(--font-script), "Segoe Script", cursive; }
+:is(.tu, .tu-thumb)[data-heading="sans"] { --tu-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif; }
+:is(.tu, .tu-thumb)[data-heading="mono"] { --tu-heading: var(--font-geist-mono), ui-monospace, monospace; }
+
+/* Patterns */
+:is(.tu, .tu-thumb)[data-pattern="kertas"] {
+  background-image: radial-gradient(var(--tu-p) 0.6px, transparent 0.8px), radial-gradient(var(--tu-p) 0.6px, transparent 0.8px);
+  background-size: 5px 5px, 7px 7px;
+  background-position: 0 0, 3px 2px;
+}
+:is(.tu, .tu-thumb)[data-pattern="titik"] {
+  background-image: radial-gradient(var(--tu-p) 1.5px, transparent 1.7px);
+  background-size: 22px 22px;
+}
+:is(.tu, .tu-thumb)[data-pattern="garis"] {
+  background-image: repeating-linear-gradient(0deg, transparent 0 31px, var(--tu-p) 31px 32px);
+}
+:is(.tu, .tu-thumb)[data-pattern="kawung"] {
+  background-image:
+    radial-gradient(circle at 0 0, transparent 9px, var(--tu-p) 9px 10.5px, transparent 10.5px),
+    radial-gradient(circle at 100% 0, transparent 9px, var(--tu-p) 9px 10.5px, transparent 10.5px),
+    radial-gradient(circle at 0 100%, transparent 9px, var(--tu-p) 9px 10.5px, transparent 10.5px),
+    radial-gradient(circle at 100% 100%, transparent 9px, var(--tu-p) 9px 10.5px, transparent 10.5px),
+    radial-gradient(circle at 50% 50%, var(--tu-p) 2px, transparent 2.5px);
+  background-size: 28px 28px;
+}
+:is(.tu, .tu-thumb)[data-pattern="mega"] {
+  background-image: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 10px, var(--tu-p) 10px 11.5px);
+  background-size: 120px 60px;
+}
+:is(.tu, .tu-thumb)[data-pattern="songket"] {
+  background-image:
+    repeating-linear-gradient(45deg, transparent 0 9px, var(--tu-p) 9px 10px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, var(--tu-p) 9px 10px);
+}
+:is(.tu, .tu-thumb)[data-pattern="ulos"] {
+  background-image: repeating-linear-gradient(90deg, transparent 0 18px, var(--tu-p) 18px 20px, transparent 20px 24px, var(--tu-p) 24px 30px);
+}
+:is(.tu, .tu-thumb)[data-pattern="ombak"] {
+  background-image: repeating-radial-gradient(circle at 50% 0, transparent 0 13px, var(--tu-p) 13px 14.5px);
+  background-size: 56px 28px;
+}
+:is(.tu, .tu-thumb)[data-pattern="tenun"] {
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 6px, var(--tu-p) 6px 7px),
+    repeating-linear-gradient(90deg, transparent 0 6px, var(--tu-p) 6px 7px);
+}
+:is(.tu, .tu-thumb)[data-pattern="kotak"] {
+  background-image:
+    linear-gradient(45deg, transparent 47%, var(--tu-p) 47% 53%, transparent 53%),
+    linear-gradient(-45deg, transparent 47%, var(--tu-p) 47% 53%, transparent 53%),
+    linear-gradient(var(--tu-p) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tu-p) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+:is(.tu, .tu-thumb)[data-pattern="bintang"] {
+  --tu-s: color-mix(in srgb, var(--tu-ink) 60%, transparent);
+  background-image:
+    radial-gradient(var(--tu-s) 1px, transparent 1.4px),
+    radial-gradient(var(--tu-s) 0.7px, transparent 1.1px),
+    radial-gradient(var(--tu-accent) 1.2px, transparent 1.6px);
+  background-size: 90px 90px, 130px 130px, 170px 210px;
+  background-position: 0 0, 30px 50px, 60px 20px;
+}
+:is(.tu, .tu-thumb)[data-pattern="marmer"] {
+  background-image:
+    linear-gradient(115deg, transparent 0 40%, var(--tu-p) 40.2% 40.7%, transparent 41%),
+    linear-gradient(70deg, transparent 0 62%, var(--tu-p) 62.2% 62.6%, transparent 63%),
+    linear-gradient(160deg, transparent 0 25%, var(--tu-p) 25.2% 25.5%, transparent 26%);
+  background-size: 340px 260px, 260px 380px, 420px 300px;
+}
+:is(.tu, .tu-thumb)[data-pattern="sinar"] {
+  background-image: repeating-conic-gradient(from 90deg at 50% 0, transparent 0 8deg, var(--tu-p) 8deg 10deg);
+  background-repeat: no-repeat;
+  background-size: 100% 100vh;
+}
+:is(.tu, .tu-thumb)[data-pattern="senja"] {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--tu-accent) 30%, transparent), transparent 60%);
+  background-repeat: no-repeat;
+  background-size: 100% 100vh;
+}
+:is(.tu, .tu-thumb)[data-pattern="pos"] {
+  background-image: repeating-linear-gradient(135deg, var(--tu-accent) 0 14px, transparent 14px 28px, var(--tu-ink) 28px 42px, transparent 42px 56px);
+  background-repeat: no-repeat;
+  background-size: 100% 10px;
+}
+:is(.tu, .tu-thumb)[data-pattern="bentuk"] {
+  background-image:
+    radial-gradient(circle at 100% 7rem, color-mix(in srgb, var(--tu-accent) 30%, transparent) 0 5rem, transparent 5.05rem),
+    linear-gradient(color-mix(in srgb, var(--tu-ink) 10%, transparent), color-mix(in srgb, var(--tu-ink) 10%, transparent));
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 6rem 6rem;
+  background-position: 0 0, 0 22rem;
+}
+.tu-thumb:is([data-pattern="sinar"], [data-pattern="senja"]) { background-size: 100% 100%; }
+.tu-thumb[data-pattern="bentuk"] {
+  background-image: radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tu-accent) 30%, transparent) 0 2.2rem, transparent 2.25rem);
+  background-size: 100% 100%;
+}
+
+/* The invitation page */
+.tu {
+  --tu-radius: 14px;
+  --tu-btn-radius: 999px;
+  position: relative;
+  min-height: 100dvh;
+  line-height: 1.6;
+}
+
+.tu :is(h1, h2, h3) { font-family: var(--tu-heading); color: var(--tu-ink); }
+.tu h2 { color: var(--tu-accent); }
+.tu .text-muted-foreground, .tu .inv-eyebrow { color: var(--tu-muted); }
+
+.tu .inv-names { font-size: clamp(2.4rem, 11vw, 4rem); line-height: 1.08; font-weight: 500; text-wrap: balance; overflow-wrap: anywhere; }
+.tu[data-heading="tulis"] .inv-names { font-size: clamp(3rem, 15vw, 5rem); font-weight: 400; }
+.tu[data-heading="tulis"] :is(h2, .inv-person) { font-size: 2.5rem; font-weight: 400; }
+.tu[data-heading="mono"] .inv-names { font-size: clamp(1.7rem, 8vw, 3rem); letter-spacing: -0.02em; }
+.tu[data-heading="mono"] :is(h2, .inv-person) { font-size: 1.5rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.tu[data-heading="sans"] .inv-names { font-weight: 800; letter-spacing: -0.035em; }
+.tu[data-heading="sans"] :is(h2, .inv-person) { font-weight: 700; letter-spacing: -0.02em; }
+
+.tu .inv-hero__veil { background: color-mix(in srgb, var(--tu-bg) 78%, transparent); }
+.tu .inv-hero:not([style]) .inv-hero__veil { background: transparent; }
+
+.tu .inv-count__cell {
+  min-width: 3.6rem;
+  background: var(--tu-surface);
+  color: var(--tu-ink);
+  border: 1px solid var(--tu-line);
+  border-radius: var(--tu-radius);
+}
+
+.tu .inv-ornament { display: block; width: 7.5rem; height: 1.5rem; margin-inline: auto; color: var(--tu-accent); }
+
+.tu .tu-card { border-color: var(--tu-line); border-radius: var(--tu-radius); }
+.tu[data-card="isi"] .tu-card { background: var(--tu-surface); border-color: transparent; }
+.tu[data-card="bayangan"] .tu-card {
+  background: var(--tu-surface);
+  border-color: transparent;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--tu-ink) 14%, transparent);
+}
+.tu[data-card="tiket"] { --tu-radius: 6px; --tu-btn-radius: 6px; }
+.tu[data-card="tiket"] .tu-card { background: var(--tu-surface); border: 1.5px dashed var(--tu-muted); }
+.tu[data-card="tebal"] { --tu-radius: 0px; --tu-btn-radius: 0px; }
+.tu[data-card="tebal"] .tu-card { background: var(--tu-surface); border: 2px solid var(--tu-ink); box-shadow: 5px 5px 0 var(--tu-accent); }
+
+.tu .inv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1.3rem;
+  border: 1.5px solid var(--tu-accent);
+  border-radius: var(--tu-btn-radius);
+  background: var(--tu-accent);
+  color: var(--tu-on-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.tu .inv-btn--ghost { background: var(--tu-surface); color: var(--tu-accent); }
+.tu .inv-btn:focus-visible, .tu .inv-input:focus-visible { outline: 2px solid var(--tu-accent); outline-offset: 2px; }
+
+.tu .inv-input {
+  min-height: 44px;
+  background: var(--tu-surface);
+  color: var(--tu-ink);
+  border-color: var(--tu-muted);
+  border-radius: 10px;
+}
+.tu .inv-input::placeholder { color: var(--tu-muted); opacity: 1; }
+.tu .inv-photo { border-radius: var(--tu-radius); }
+.tu .inv-foot { padding: 2.5rem 1rem; text-align: center; font-size: 0.75rem; color: var(--tu-muted); }
+
+/* Hero layouts */
+.tu[data-hero="kiri"] .inv-hero { align-items: flex-start; justify-content: flex-end; padding-bottom: 4.5rem; text-align: left; }
+.tu[data-hero="kiri"] .inv-hero__body { align-items: flex-start; }
+.tu[data-hero="kiri"] .inv-names { font-size: clamp(2.8rem, 13vw, 5.5rem); }
+.tu[data-hero="kiri"][data-heading="mono"] .inv-names { font-size: clamp(2rem, 9.5vw, 3.6rem); }
+.tu[data-hero="kiri"] .inv-hero .inv-ornament { margin-inline: 0; }
+
+.tu[data-hero="bingkai"] .inv-hero::after {
+  content: "";
+  position: absolute;
+  inset: 1rem;
+  border: 1px solid var(--tu-accent);
+  outline: 1px solid var(--tu-line);
+  outline-offset: 4px;
+  border-radius: var(--tu-radius);
+  pointer-events: none;
+}
+
+.tu[data-hero="lengkung"] .inv-hero__body {
+  width: 100%;
+  max-width: 22rem;
+  padding: 5rem 1.5rem 3rem;
+  border: 1px solid var(--tu-accent);
+  border-radius: 999px 999px var(--tu-radius) var(--tu-radius);
+  background: color-mix(in srgb, var(--tu-surface) 88%, transparent);
+}
+
+.tu[data-hero="pita"] .inv-hero__body { width: 100%; }
+.tu[data-hero="pita"] .inv-names {
+  align-self: stretch;
+  margin-inline: -1.5rem;
+  padding: 1.5rem;
+  background: var(--tu-accent);
+  color: var(--tu-on-accent);
+}
+
+/* One screen per section */
+.tu[data-flow="geser"] { height: 100dvh; overflow-y: auto; scroll-snap-type: y proximity; }
+.tu[data-flow="geser"] > section { min-height: 100dvh; align-content: center; scroll-snap-align: start; }
+.tu[data-flow="geser"] > .inv-ornament { display: none; }
+
+/* The small cover used in pickers and the theme gallery */
+.tu-thumb {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  aspect-ratio: 4 / 5;
+  padding: 1rem 0.75rem;
+  border: 1px solid var(--tu-line);
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+}
+.tu-thumb small { font-size: 0.55rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--tu-muted); }
+.tu-thumb b { font-family: var(--tu-heading); font-weight: 500; font-size: 1.3rem; line-height: 1.1; overflow-wrap: anywhere; }
+.tu-thumb[data-heading="tulis"] b { font-size: 1.8rem; font-weight: 400; }
+.tu-thumb[data-heading="mono"] b { font-size: 1rem; }
+.tu-thumb[data-heading="sans"] b { font-weight: 800; letter-spacing: -0.03em; }
+.tu-thumb .inv-ornament { width: 4.5rem; height: 0.9rem; color: var(--tu-accent); }
+.tu-thumb[data-hero="kiri"] { place-content: end start; justify-items: start; text-align: left; }
+.tu-thumb[data-hero="bingkai"]::after {
+  content: "";
+  position: absolute;
+  inset: 0.4rem;
+  border: 1px solid var(--tu-accent);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.tu-thumb[data-hero="lengkung"]::after {
+  content: "";
+  position: absolute;
+  inset: 0.6rem 0.8rem;
+  border: 1px solid var(--tu-accent);
+  border-radius: 999px 999px 8px 8px;
+  pointer-events: none;
+}
+.tu-thumb[data-hero="pita"] b { justify-self: stretch; margin-inline: -0.75rem; padding: 0.5rem 0.75rem; background: var(--tu-accent); color: var(--tu-on-accent); }
+
+/* Theme gallery (/tema) and the theme picker */
+.tema-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.tema-filter button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink, #1c1830);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.tema-filter button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tema-filter button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.tema-count { margin: 1rem 0 0; color: var(--muted); font-size: 0.92rem; }
+
+.tema-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 1.25rem 1rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.tema-card { display: grid; gap: 0.6rem; color: inherit; text-decoration: none; }
+.tema-card .tu-thumb { transition: transform 160ms ease, box-shadow 160ms ease; }
+.tema-card:hover .tu-thumb { transform: translateY(-3px); box-shadow: 0 14px 28px rgb(40 30 80 / 0.14); }
+.tema-card:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 12px; }
+.tema-card__name { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-weight: 700; }
+.tema-card__note { color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .tema-card .tu-thumb { transition: none; } }
+
+.tier { flex: none; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #eef0f4; color: #3f4658; }
+.tier--premium { background: var(--accent-soft, #fff1ea); color: #a03a12; }
+
+.tema-page { padding-block: clamp(2rem, 6vw, 4rem); }
+.tema-page h1 { font-family: var(--serif, var(--font-cormorant), serif); font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.08; }
+.tema-page__lede { margin: 0.9rem 0 1.75rem; max-width: 56ch; color: var(--muted); font-size: 1.05rem; line-height: 1.65; }
+
+.tema-head { position: sticky; top: 0; z-index: 20; min-height: 0; }
+.tema-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.5rem clamp(1rem, 4vw, 2rem);
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.tema-bar__back { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--brand-ink, var(--brand)); font-weight: 600; text-decoration: none; }
+.tema-bar__title { font-family: inherit; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; font-size: 1.1rem; font-weight: 700; }
+.tema-info { padding: 1rem clamp(1rem, 4vw, 2rem); font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif; background: var(--brand-soft, #f0ecff); }
+.tema-info p { max-width: 70ch; margin: 0 auto; color: #3b3355; line-height: 1.6; }
+.tema-info p + p { margin-top: 0.35rem; font-size: 0.92rem; }
+.tema-frame { background: #e9e6f2; }
+@media (min-width: 48rem) {
+  .tema-frame { padding: 2rem 1rem 3rem; }
+  .tema-frame > .tu { max-width: 27rem; margin-inline: auto; border-radius: 28px; overflow: hidden; box-shadow: 0 24px 60px rgb(40 30 80 / 0.22); }
+  .tema-frame > .tu[data-flow="geser"] { overflow-y: auto; }
+}
+
+/* Picker inside the builder and onboarding */
+.template-option[hidden] { display: none; }
+.template-picker.template-picker--many { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
+.template-option .tu-thumb { aspect-ratio: 5 / 4; }
+.template-option__name { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.template-option__more { margin-top: 1rem; font-size: 0.92rem; color: var(--muted); }
+.template-option__more a { color: var(--brand-ink, var(--brand)); font-weight: 600; }

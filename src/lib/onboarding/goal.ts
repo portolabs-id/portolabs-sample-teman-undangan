@@ -9,7 +9,11 @@ export function parseGoal(value: unknown): Goal {
   return value === "undangan" ? "undangan" : "planner";
 }
 
-/** Where a new account continues after registering. */
-export function onboardingPath(goal: Goal): string {
-  return goal === "undangan" ? "/onboarding?tujuan=undangan" : "/onboarding";
+/** Where a new account continues after registering, carrying the theme picked on `/tema` if any. */
+export function onboardingPath(goal: Goal, theme?: string): string {
+  const query = new URLSearchParams();
+  if (goal === "undangan") query.set("tujuan", "undangan");
+  if (theme) query.set("tema", theme);
+  const search = query.toString();
+  return search ? `/onboarding?${search}` : "/onboarding";
 }

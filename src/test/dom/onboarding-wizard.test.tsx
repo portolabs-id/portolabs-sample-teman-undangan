@@ -182,8 +182,10 @@ describe("OnboardingWizard", () => {
     for (let i = 0; i < 3; i++) await next(user);
 
     expect(heading("Tampilannya seperti apa?")).toBeInTheDocument();
-    const previews = [...container.querySelectorAll(".template-option__preview")].map((p) => p.textContent);
-    expect(previews).toEqual(["Rafi & Dinda", "Rafi & Dinda", "Rafi & Dinda"]);
+    const previews = [...container.querySelectorAll(".template-option .tu-thumb b")].map((p) => p.textContent);
+    expect(previews).toEqual(Array(10).fill("Rafi & Dinda"));
+    expect(container.querySelectorAll(".template-option .tier--premium")).toHaveLength(0);
+    expect(screen.getByRole("link", { name: "Lihat semua tema" })).toHaveAttribute("href", "/tema");
     expect(screen.getByRole("radio", { name: /classic/i })).toBeChecked();
 
     await user.click(screen.getByRole("radio", { name: /modern/i }));
@@ -191,6 +193,24 @@ describe("OnboardingWizard", () => {
     expect(screen.getByRole("radio", { name: /modern/i })).toBeChecked();
     expect(screen.getByRole("radio", { name: /modern/i }).closest("label")).toHaveClass("is-selected");
     expect(screen.getByRole("radio", { name: /classic/i }).closest("label")).not.toHaveClass("is-selected");
+  });
+
+  it("starts with the theme picked on /tema, adding it to the list when it is a Premium one", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<OnboardingWizard initialTemplate="kartu-pos" />);
+    await fillNames(user);
+    for (let i = 0; i < 3; i++) await next(user);
+
+    expect(screen.getAllByRole("radio")).toHaveLength(11);
+    expect(screen.getAllByRole("radio")[0]).toBe(screen.getByRole("radio", { name: /^Kartu Pos/ }));
+    expect(screen.getByRole("radio", { name: /^Kartu Pos/ })).toBeChecked();
+    unmount();
+
+    render(<OnboardingWizard initialTemplate="melati" />);
+    await fillNames(user);
+    for (let i = 0; i < 3; i++) await next(user);
+    expect(screen.getAllByRole("radio")).toHaveLength(10);
+    expect(screen.getByRole("radio", { name: /^Melati/ })).toBeChecked();
   });
 
   it("creates a draft from the names alone when every optional step is skipped", async () => {

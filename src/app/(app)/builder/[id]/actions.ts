@@ -5,6 +5,8 @@ import { getInvitationForOwner, updateInvitation } from "@/lib/invitations/queri
 import { invitationInput } from "@/lib/invitations/schema";
 import { notFound } from "next/navigation";
 import { requirePlan } from "@/lib/plans/queries";
+import { PLAN_REQUIRED, planCovers } from "@/lib/plans/config";
+import { requiredPlanFor } from "@/lib/themes/catalog";
 
 function num(v: FormDataEntryValue | null): number | null {
   if (!v || v === "") return null;
@@ -14,7 +16,7 @@ function num(v: FormDataEntryValue | null): number | null {
 
 export async function saveInvitationAction(id: string, formData: FormData) {
   const user = await requireUser();
-  await requirePlan(user.id);
+  const plan = await requirePlan(user.id);
   const existing = await getInvitationForOwner(user.id, id);
   if (!existing) notFound();
 
@@ -33,6 +35,8 @@ export async function saveInvitationAction(id: string, formData: FormData) {
     giftAccountNumber: (formData.get("giftAccountNumber") || null) as string | null,
     giftAccountHolder: (formData.get("giftAccountHolder") || null) as string | null,
   });
+
+  if (!planCovers(plan, requiredPlanFor(parsed.template))) throw new Error(PLAN_REQUIRED);
 
   await updateInvitation(user.id, id, parsed);
   revalidatePath(`/builder/${id}`);

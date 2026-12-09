@@ -10,13 +10,13 @@ export function Countdown({ targetMs }: { targetMs: number }) {
   }, []);
   const c = countdownParts(targetMs, now);
   const cell = (n: number, l: string) => (
-    <div className="flex flex-col items-center rounded-lg bg-black/5 px-3 py-2">
+    <div className="inv-count__cell flex flex-col items-center rounded-lg bg-black/5 px-3 py-2">
       <span className="text-2xl font-bold tabular-nums" suppressHydrationWarning>{String(n).padStart(2, "0")}</span>
       <span className="text-xs uppercase tracking-wide">{l}</span>
     </div>
   );
   return (
-    <div className="flex gap-3">
+    <div className="inv-count flex gap-3">
       {cell(c.days, "Hari")}{cell(c.hours, "Jam")}{cell(c.minutes, "Menit")}{cell(c.seconds, "Detik")}
     </div>
   );

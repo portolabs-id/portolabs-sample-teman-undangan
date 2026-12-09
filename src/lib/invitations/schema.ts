@@ -1,12 +1,8 @@
 import { z } from "zod";
+import { THEMES } from "@/lib/themes/catalog";
 
-export const TEMPLATES = ["classic", "floral", "modern"] as const;
-
-export const TEMPLATE_NOTES: Record<(typeof TEMPLATES)[number], string> = {
-  classic: "Serif tenang, tata letak simetris",
-  floral: "Ornamen bunga, warna hangat",
-  modern: "Tipografi besar, banyak ruang kosong",
-};
+/** Every theme id an invitation may store; the catalog is the single source. */
+export const TEMPLATES = THEMES.map((theme) => theme.id) as [string, ...string[]];
 
 export const invitationInput = z.object({
   template: z.enum(TEMPLATES).default("classic"),

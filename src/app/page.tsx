@@ -1,5 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ThemeThumb } from "@/components/templates/theme-thumb";
+import { TierBadge } from "@/components/themes/tier-badge";
+import { THEMES, getTheme } from "@/lib/themes/catalog";
 import { ArrowDown, Check } from "lucide-react";
 import { Brand } from "@/components/brand";
 import {
@@ -16,15 +19,12 @@ type Item = { icon: NavIcon; title: string; body: string; tag?: string };
 
 const PILLARS = [
   { href: "#planner", title: "Planner Pernikahan", body: "Checklist, budget, vendor, dan rundown hari-H" },
-  { href: "#undangan", title: "Undangan Digital", body: "3 tema, RSVP, galeri, dan amplop digital" },
+  { href: "#undangan", title: "Undangan Digital", body: "50 tema, RSVP, galeri, dan amplop digital" },
   { href: "#dasbor", title: "Dasbor Tamu", body: "Kehadiran dan ucapan tercatat otomatis" },
 ];
 
-const THEMES = [
-  { name: "Classic", note: "Serif tenang, tata letak simetris", sample: "Dinda & Rafi", className: "theme-card--classic" },
-  { name: "Floral", note: "Ornamen bunga, warna hangat", sample: "Dinda & Rafi", className: "theme-card--floral" },
-  { name: "Modern", note: "Tipografi besar, banyak ruang kosong", sample: "DINDA & RAFI", className: "theme-card--modern" },
-];
+/** One theme from each group but "dasar", plus the default, to show the range. */
+const FEATURED_THEMES = ["classic", "jawa-gebyok", "peoni", "emas-hitam", "kartu-pos", "langit-malam"].map(getTheme);
 
 const PLANNER_ITEMS: Item[] = [
   { icon: PlanIcon, title: "Checklist lengkap", body: "Puluhan tugas dari setahun sebelum acara sampai sesudahnya. Tenggatnya dihitung dari tanggal pernikahan." },
@@ -162,21 +162,26 @@ export default function Home() {
 
         <section className="shell section lp-center">
           <p className="lp-eyebrow">Tema undangan</p>
-          <h2 className="lp-title">3 tema undangan, <em>ganti kapan saja</em></h2>
-          <p className="section__lede">Pilih satu untuk mulai. Menggantinya tidak mengubah isi maupun link undangan.</p>
-          <ul className="theme-grid">
-            {THEMES.map((theme) => (
-              <li key={theme.name} className={`theme-card ${theme.className}`}>
-                <div className="theme-card__preview">
-                  <span>{theme.sample}</span>
-                </div>
-                <div className="theme-card__body">
-                  <h3>{theme.name}</h3>
-                  <p>{theme.note}</p>
-                </div>
+          <h2 className="lp-title">{THEMES.length} tema undangan, <em>ganti kapan saja</em></h2>
+          <p className="section__lede">
+            Dari adat Jawa sampai kartu pos. 10 tema dasar termasuk Paket Utama, 40 lainnya dengan Premium. Menggantinya
+            tidak mengubah isi maupun link undangan.
+          </p>
+          <ul className="tema-grid lp-themes">
+            {FEATURED_THEMES.map((theme) => (
+              <li key={theme.id}>
+                <Link href={`/tema/${theme.id}`} className="tema-card">
+                  <ThemeThumb theme={theme} />
+                  <span className="tema-card__name">
+                    {theme.name}
+                    <TierBadge tier={theme.tier} />
+                  </span>
+                  <span className="tema-card__note">{theme.note}</span>
+                </Link>
               </li>
             ))}
           </ul>
+          <Link href="/tema" className="btn btn--soft btn--lg lp-themes__all">Lihat semua {THEMES.length} tema</Link>
         </section>
 
         <section id="planner" className="shell lp-split">
@@ -210,7 +215,7 @@ export default function Home() {
               src="/landing/undangan-nama-tamu.gif"
               alt="Halaman undangan Rafi Pratama dan Dinda Kirana yang sama dibuka tiga tamu berbeda; baris Kepada Yth. berganti dari Bapak Hartono, Ibu Ratna Sari, ke Budi Santoso."
               width={600}
-              height={688}
+              height={768}
               unoptimized
             />
             <figcaption>Rekaman halaman undangan asli, dibuka lewat link tiga tamu.</figcaption>
@@ -294,6 +299,7 @@ export default function Home() {
           <nav aria-label="Tautan kaki halaman">
             <Link href={PLANNER}>Rencanakan pernikahan</Link>
             <Link href={INVITATION}>Buat undangan</Link>
+            <Link href="/tema">Tema undangan</Link>
             <Link href="/login">Masuk ke dashboard</Link>
           </nav>
         </div>

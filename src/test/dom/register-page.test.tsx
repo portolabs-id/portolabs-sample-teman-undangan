@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { setTestEnv } from "@/test/support/env";
 import RegisterPage, { dynamic } from "@/app/(auth)/register/page";
 
-const registerPage = (tujuan?: string) => RegisterPage({ searchParams: Promise.resolve({ tujuan }) });
+const registerPage = (tujuan?: string, tema?: string) => RegisterPage({ searchParams: Promise.resolve({ tujuan, tema }) });
 
 describe("RegisterPage", () => {
   it("is force-dynamic so the Turnstile key is read at request time", () => {
@@ -26,6 +26,14 @@ describe("RegisterPage", () => {
     setTestEnv();
     render(await registerPage("undangan"));
     expect(screen.getByText("Buat akun, lalu susun undangan pertama Anda malam ini.")).toBeInTheDocument();
+  });
+
+  it("keeps a known theme from the link for onboarding and drops an unknown one", async () => {
+    setTestEnv();
+    const form = (page: React.ReactElement<{ children: React.ReactElement<{ theme?: string }>[] }>) => page.props.children[1];
+
+    expect(form(await registerPage("undangan", "kartu-pos")).props.theme).toBe("kartu-pos");
+    expect(form(await registerPage("undangan", "tidak-ada")).props.theme).toBeUndefined();
   });
 
   it("renders the Turnstile widget when a site key is configured", async () => {

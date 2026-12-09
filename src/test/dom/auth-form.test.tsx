@@ -101,6 +101,18 @@ describe("AuthForm", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding?tujuan=undangan"));
   });
 
+  it("carries the theme picked on /tema on to the onboarding wizard", async () => {
+    const user = userEvent.setup();
+    vi.mocked(signUp.email).mockResolvedValue({ data: {}, error: null } as never);
+    render(<AuthForm mode="register" goal="undangan" theme="kartu-pos" />);
+
+    await fillCommonFields(user);
+    await user.type(screen.getByLabelText("Nama"), "Rafi");
+    await user.click(screen.getByRole("button", { name: "Daftar" }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/onboarding?tujuan=undangan&tema=kartu-pos"));
+  });
+
   it("sends the name and empty turnstile token, then opens the onboarding wizard, on a successful register without a site key", async () => {
     const user = userEvent.setup();
     vi.mocked(signUp.email).mockResolvedValue({ error: null } as unknown as Awaited<

@@ -17,12 +17,14 @@ declare global {
 }
 
 export function AuthForm({
-  mode, turnstileSiteKey, goal = "planner",
+  mode, turnstileSiteKey, goal = "planner", theme,
 }: {
   mode: "login" | "register";
   turnstileSiteKey?: string | null;
   /** What the visitor registered for; carried on to the onboarding wizard. */
   goal?: Goal;
+  /** Theme picked on `/tema` before registering; onboarding starts with it selected. */
+  theme?: string;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -48,7 +50,7 @@ export function AuthForm({
         return;
       }
       // New accounts have no invitation yet: the onboarding wizard creates it.
-      router.push(isRegister ? onboardingPath(goal) : "/dashboard");
+      router.push(isRegister ? onboardingPath(goal, theme) : "/dashboard");
     } finally {
       setLoading(false);
     }

@@ -4,7 +4,11 @@ import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
-import { TEMPLATES, TEMPLATE_NOTES } from "@/lib/invitations/schema";
+import { THEMES, getTheme, requiredPlanFor } from "@/lib/themes/catalog";
+import type { PlanKey } from "@/lib/plans/config";
+import { ThemeThumb } from "@/components/templates/theme-thumb";
+import { GroupFilter, type GroupChoice } from "@/components/themes/group-filter";
+import { TierBadge } from "@/components/themes/tier-badge";
 import { setInvitationStatusAction } from "@/app/(app)/dashboard/actions";
 import { saveInvitationAction } from "./actions";
 import { GalleryManager } from "./gallery-manager";
@@ -19,6 +23,8 @@ type Props = {
   photos: Photo[];
   /** True for an account without a package: every step can be browsed and filled, nothing is saved. */
   locked?: boolean;
+  /** True on Paket Premium: the account may save and publish with a Premium theme. */
+  canUsePremium?: boolean;
 };
 
 const STEPS = [
@@ -36,12 +42,15 @@ function toLocalInput(ms: string): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function BuilderWizard({ id, status, values, photos, locked = false }: Props) {
+export function BuilderWizard({ id, status, values, photos, locked = false, canUsePremium = false }: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [publishing, setPublishing] = useState(false);
-  const [paywall, setPaywall] = useState(false);
+  /** The package the visitor just ran into, while its dialog is open. */
+  const [paywall, setPaywall] = useState<PlanKey | null>(null);
   const [template, setTemplate] = useState(values.template);
+  const [group, setGroup] = useState<GroupChoice>("semua");
+  const needsPremium = (themeId: string) => !canUsePremium && requiredPlanFor(themeId) === "premium";
   // React resets an uncontrolled form once its Action settles, re-seeding every
   // field from the server props that are still in flight. Holding the fields in
   // client state keeps what the guest typed, whatever the revalidation does.
@@ -58,7 +67,8 @@ export function BuilderWizard({ id, status, values, photos, locked = false }: Pr
   const isPublished = status === "published";
 
   async function saveAndContinue(fd: FormData) {
-    if (locked) return setPaywall(true);
+    if (locked) return setPaywall("utama");
+    if (needsPremium(template)) return setPaywall("premium");
     try {
       await saveInvitationAction(id, fd);
       setStep((s) => Math.min(STEPS.length - 1, s + 1));
@@ -68,7 +78,9 @@ export function BuilderWizard({ id, status, values, photos, locked = false }: Pr
   }
 
   async function changeStatus(next: Status) {
-    if (locked) return setPaywall(true);
+    if (locked) return setPaywall("utama");
+    // Publishing goes by the theme that is saved, not the one being tried on.
+    if (next === "published" && needsPremium(values.template)) return setPaywall("premium");
     setPublishing(true);
     try {
       await setInvitationStatusAction(id, next);
@@ -110,23 +122,39 @@ export function BuilderWizard({ id, status, values, photos, locked = false }: Pr
         <form action={saveAndContinue} hidden={isGalleryStep}>
           <div hidden={STEPS[step].key !== "tema"}>
             <h2 className="wizard__title">Tema</h2>
-            <p className="wizard__lede">Pilih tampilan undangan. Bisa diganti kapan saja tanpa mengubah link.</p>
-            <div className="template-picker">
-              {TEMPLATES.map((t) => (
-                <label key={t} className={`template-option ${template === t ? "is-selected" : ""}`}>
+            <p className="wizard__lede">
+              Pilih tampilan undangan. Bisa diganti kapan saja tanpa mengubah link. Tema bertanda Premium butuh Paket
+              Premium untuk disimpan dan diterbitkan.
+            </p>
+            <GroupFilter value={group} onChange={setGroup} />
+            <div className="template-picker template-picker--many" style={{ marginTop: "1.25rem" }}>
+              {THEMES.map((theme) => (
+                <label
+                  key={theme.id}
+                  hidden={group !== "semua" && theme.group !== group}
+                  className={`template-option ${template === theme.id ? "is-selected" : ""}`}
+                >
                   <input
                     type="radio"
                     name="template"
-                    value={t}
-                    checked={template === t}
-                    onChange={() => setTemplate(t)}
+                    value={theme.id}
+                    checked={template === theme.id}
+                    onChange={() => setTemplate(theme.id)}
                   />
-                  <span className={`template-option__preview theme-card--${t}`}>Dinda &amp; Rafi</span>
-                  <span className="template-option__name">{t}</span>
-                  <span className="template-option__note">{TEMPLATE_NOTES[t]}</span>
+                  <ThemeThumb theme={theme} />
+                  <span className="template-option__name">
+                    {theme.name}
+                    <TierBadge tier={theme.tier} />
+                  </span>
+                  <span className="template-option__note">{theme.note}</span>
                 </label>
               ))}
             </div>
+            <p className="template-option__more">
+              <a href={`/tema/${getTheme(template).id}`} target="_blank" rel="noreferrer">
+                Lihat pratinjau penuh tema {getTheme(template).name}
+              </a>
+            </p>
           </div>
 
           <div hidden={STEPS[step].key !== "mempelai"}>
@@ -181,7 +209,7 @@ export function BuilderWizard({ id, status, values, photos, locked = false }: Pr
           <div>
             <h2 className="wizard__title">Galeri foto</h2>
             <p className="wizard__lede">Foto tampil sebagai galeri di halaman undangan. Format JPG, PNG, atau WebP.</p>
-            <GalleryManager id={id} photos={photos} onLocked={locked ? () => setPaywall(true) : undefined} />
+            <GalleryManager id={id} photos={photos} onLocked={locked ? () => setPaywall("utama") : undefined} />
             <div className="wizard__bar">
               <button type="button" className="btn btn--soft" onClick={() => setStep((s) => s - 1)}>
                 Sebelumnya
@@ -200,7 +228,13 @@ export function BuilderWizard({ id, status, values, photos, locked = false }: Pr
           </div>
         )}
       </section>
-      {paywall && <PaywallDialog feature="undangan" onClose={() => setPaywall(false)} />}
+      {paywall && (
+        <PaywallDialog
+          feature={paywall === "premium" ? "tema Premium" : "undangan"}
+          requiredPlan={paywall}
+          onClose={() => setPaywall(null)}
+        />
+      )}
     </div>
   );
 }

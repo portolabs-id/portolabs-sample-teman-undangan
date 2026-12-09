@@ -89,11 +89,82 @@ describe("BuilderWizard", () => {
     const user = userEvent.setup();
     render(<BuilderWizard id="i1" status="draft" values={fullValues} photos={photos} />);
 
-    const floralRadio = screen.getByRole("radio", { name: /floral/ }) as HTMLInputElement;
+    expect(screen.getAllByRole("radio")).toHaveLength(50);
+    const floralRadio = screen.getByRole("radio", { name: /^Floral/ }) as HTMLInputElement;
     expect(floralRadio.checked).toBe(false);
+    expect(screen.getByRole("link", { name: "Lihat pratinjau penuh tema Classic" })).toHaveAttribute("href", "/tema/classic");
     await user.click(floralRadio);
     expect(floralRadio.checked).toBe(true);
     expect(floralRadio.closest("label")).toHaveClass("is-selected");
+    expect(screen.getByRole("link", { name: "Lihat pratinjau penuh tema Floral" })).toHaveAttribute("href", "/tema/floral");
+  });
+
+  it("narrows the picker to one group without dropping the chosen theme from the form", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BuilderWizard id="i1" status="draft" values={fullValues} photos={photos} />);
+
+    await user.click(screen.getByRole("button", { name: "Vintage" }));
+
+    expect(screen.getAllByRole("radio")).toHaveLength(6);
+    expect(screen.getByRole("radio", { name: /^Kartu Pos/ })).toBeInTheDocument();
+    // Classic is hidden, yet still the checked radio that the form submits.
+    const classic = container.querySelector<HTMLInputElement>('input[name="template"][value="classic"]')!;
+    expect(classic.checked).toBe(true);
+    expect(classic.closest("label")).toHaveAttribute("hidden");
+
+    await user.click(screen.getByRole("button", { name: "Semua" }));
+    expect(screen.getAllByRole("radio")).toHaveLength(50);
+  });
+
+  it("asks for Premium before saving a Premium theme on Paket Utama", async () => {
+    const user = userEvent.setup();
+    vi.mocked(saveInvitationAction).mockClear();
+    render(<BuilderWizard id="i1" status="draft" values={fullValues} photos={photos} />);
+
+    await user.click(screen.getByRole("radio", { name: /^Emas Hitam/ }));
+    await user.click(screen.getByRole("button", { name: "Lanjut" }));
+
+    expect(await screen.findByRole("dialog", { name: "Premium" })).toBeInTheDocument();
+    expect(screen.getByText("Fitur tema Premium terbuka begitu Premium aktif.")).toBeInTheDocument();
+    expect(saveInvitationAction).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { name: "Tema" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Nanti saja" }));
+    await user.click(screen.getByRole("radio", { name: /^Melati/ }));
+    await user.click(screen.getByRole("button", { name: "Lanjut" }));
+    await waitFor(() => expect(saveInvitationAction).toHaveBeenCalledTimes(1));
+  });
+
+  it("saves a Premium theme on Paket Premium", async () => {
+    const user = userEvent.setup();
+    vi.mocked(saveInvitationAction).mockClear();
+    render(<BuilderWizard id="i1" status="draft" values={fullValues} photos={photos} canUsePremium />);
+
+    await user.click(screen.getByRole("radio", { name: /^Emas Hitam/ }));
+    await user.click(screen.getByRole("button", { name: "Lanjut" }));
+
+    await waitFor(() => expect(saveInvitationAction).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(saveInvitationAction).mock.calls[0][1].get("template")).toBe("emas-hitam");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("will not publish a draft saved with a Premium theme on Paket Utama, but lets it return to draft", async () => {
+    const user = userEvent.setup();
+    vi.mocked(setInvitationStatusAction).mockClear();
+    const premiumDraft = { ...fullValues, template: "kartu-pos" };
+    const { unmount } = render(<BuilderWizard id="i1" status="draft" values={premiumDraft} photos={photos} />);
+
+    await user.click(screen.getByRole("button", { name: /Galeri foto/ }));
+    await user.click(screen.getByRole("button", { name: "Terbitkan" }));
+
+    expect(screen.getByRole("dialog", { name: "Premium" })).toBeInTheDocument();
+    expect(setInvitationStatusAction).not.toHaveBeenCalled();
+    unmount();
+
+    render(<BuilderWizard id="i1" status="published" values={premiumDraft} photos={photos} />);
+    await user.click(screen.getByRole("button", { name: /Galeri foto/ }));
+    await user.click(screen.getByRole("button", { name: /draf/i }));
+    await waitFor(() => expect(setInvitationStatusAction).toHaveBeenCalledWith("i1", "draft"));
   });
 
   it("jumps directly to a step via the nav and shows a checkmark for completed steps", async () => {

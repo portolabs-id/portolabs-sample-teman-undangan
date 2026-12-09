@@ -39,13 +39,16 @@ describe("Home", () => {
     }
   });
 
-  it("shows the three themes", () => {
-    render(<Home />);
+  it("shows six of the 50 themes and links to the rest", () => {
+    const { container } = render(<Home />);
 
-    for (const theme of ["Classic", "Floral", "Modern"]) {
-      expect(screen.getByRole("heading", { name: theme })).toBeInTheDocument();
-    }
-    expect(screen.getByText("DINDA & RAFI")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "50 tema undangan, ganti kapan saja" })).toBeInTheDocument();
+    expect(container.querySelectorAll(".lp-themes > li")).toHaveLength(6);
+    expect(container.querySelectorAll(".lp-themes .tu-thumb")).toHaveLength(6);
+    expect(container.querySelectorAll(".lp-themes .tier--premium")).toHaveLength(5);
+    expect(screen.getByRole("link", { name: /^Kartu Pos/ })).toHaveAttribute("href", "/tema/kartu-pos");
+    expect(screen.getByRole("link", { name: "Lihat semua 50 tema" })).toHaveAttribute("href", "/tema");
+    expect(screen.getByRole("link", { name: "Tema undangan" })).toHaveAttribute("href", "/tema");
   });
 
   it("walks through the planner, the costs, the invitation and the dashboard", () => {
@@ -73,7 +76,7 @@ describe("Home", () => {
     const shot = screen.getByRole("img", { name: /^Halaman undangan Rafi Pratama dan Dinda Kirana/ });
     expect(shot).toHaveAttribute("src", "/landing/undangan-nama-tamu.gif");
     expect(shot).toHaveAttribute("width", "600");
-    expect(shot).toHaveAttribute("height", "688");
+    expect(shot).toHaveAttribute("height", "768");
     expect(screen.getByText("Rekaman halaman undangan asli, dibuka lewat link tiga tamu.")).toBeInTheDocument();
     expect(screen.queryByLabelText("Tulis nama tamu")).toBeNull();
   });

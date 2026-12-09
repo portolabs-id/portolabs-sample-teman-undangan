@@ -29,7 +29,8 @@ export default async function BuilderPage({ params }: { params: Promise<{ id: st
   };
 
   const isPublished = inv.status === "published";
-  const locked = !(await getPlan(user.id));
+  const plan = await getPlan(user.id);
+  const locked = !plan;
 
   return (
     <>
@@ -57,7 +58,7 @@ export default async function BuilderPage({ params }: { params: Promise<{ id: st
           menerbitkan terbuka setelah paket aktif. <Link href="/dashboard/paket">Lihat paketnya</Link>
         </p>
       )}
-      <BuilderWizard id={id} status={inv.status} values={values} photos={galleryPics} locked={locked} />
+      <BuilderWizard id={id} status={inv.status} values={values} photos={galleryPics} locked={locked} canUsePremium={plan === "premium"} />
     </>
   );
 }

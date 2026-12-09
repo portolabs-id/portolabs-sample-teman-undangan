@@ -25,6 +25,7 @@ function readWizardProps() {
     values: Record<string, string>;
     photos: { id: string; url: string }[];
     locked: boolean;
+    canUsePremium: boolean;
   };
 }
 
@@ -88,6 +89,7 @@ describe("BuilderPage", () => {
     const props = readWizardProps();
     expect(props.status).toBe("draft");
     expect(props.locked).toBe(true);
+    expect(props.canUsePremium).toBe(false);
     expect(props.values.akadAt).toBe("");
     expect(props.values.resepsiAt).toBe("");
     expect(props.values.mapsUrl).toBe("");
@@ -123,6 +125,7 @@ describe("BuilderPage", () => {
     const props = readWizardProps();
     expect(props.status).toBe("published");
     expect(props.locked).toBe(false);
+    expect(props.canUsePremium).toBe(false);
     expect(screen.getByRole("link", { name: "Pratinjau" })).toHaveAttribute("href", "/preview/i-pub");
     expect(screen.queryByRole("link", { name: "Lihat paketnya" })).not.toBeInTheDocument();
     expect(props.values.akadAt).toBe(String(1_800_000_000_000));

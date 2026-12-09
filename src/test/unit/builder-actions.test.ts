@@ -36,6 +36,45 @@ function fullFormData(overrides: Record<string, string> = {}): FormData {
   return fd;
 }
 
+describe("saving a Premium theme", () => {
+  async function templateOf(id: string) {
+    const db = await getDb();
+    const [row] = await db.select().from(invitations).where(eq(invitations.id, id));
+    return row.template;
+  }
+
+  it("is refused on Paket Utama and leaves the invitation as it was", async () => {
+    setTestEnv();
+    attachTestDatabase();
+    await grantPlan(user.id);
+    const created = await createInvitation(user.id, baseInput);
+
+    await expect(saveInvitationAction(created.id, fullFormData({ template: "emas-hitam" }))).rejects.toThrow("PLAN_REQUIRED");
+
+    expect(await templateOf(created.id)).toBe("classic");
+  });
+
+  it("goes through on Paket Premium", async () => {
+    setTestEnv();
+    attachTestDatabase();
+    await grantPlan(user.id, "premium");
+    const created = await createInvitation(user.id, baseInput);
+
+    await saveInvitationAction(created.id, fullFormData({ template: "emas-hitam" }));
+
+    expect(await templateOf(created.id)).toBe("emas-hitam");
+  });
+
+  it("rejects a theme that is not in the catalog", async () => {
+    setTestEnv();
+    attachTestDatabase();
+    await grantPlan(user.id, "premium");
+    const created = await createInvitation(user.id, baseInput);
+
+    await expect(saveInvitationAction(created.id, fullFormData({ template: "tidak-ada" }))).rejects.toThrow();
+  });
+});
+
 describe("saveInvitationAction", () => {
   it("throws NotFoundError for an invitation the user does not own", async () => {
     setTestEnv();

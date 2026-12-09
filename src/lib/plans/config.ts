@@ -19,6 +19,7 @@ export const PLANS: Record<PlanKey, PlanInfo> = {
     tagline: "Undangan digital dan semua alat perencanaan, sekali bayar.",
     perks: [
       "Undangan digital bisa disimpan, diterbitkan, dan dibagikan ke tiap tamu",
+      "10 tema undangan dasar, bisa diganti kapan saja",
       "Galeri foto, amplop digital, RSVP, dan ucapan tamu",
       "Checklist persiapan yang tenggatnya mengikuti tanggal pernikahan",
       "Daftar tamu, budget, tabungan, dan seserahan",
@@ -30,9 +31,10 @@ export const PLANS: Record<PlanKey, PlanInfo> = {
     label: "Premium",
     price: 50_000,
     wasPrice: 300_000,
-    tagline: "Semua isi Paket Utama, ditambah moodboard untuk vendor.",
+    tagline: "Semua isi Paket Utama, ditambah 40 tema Premium dan moodboard.",
     perks: [
       "Semua yang ada di Paket Utama",
+      "Semua 50 tema undangan, termasuk 40 tema Premium",
       "Moodboard untuk menjelaskan konsep hari pernikahan ke vendor",
     ],
   },
