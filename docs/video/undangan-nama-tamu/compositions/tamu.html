@@ -1,0 +1,176 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 56%, #ffffff 0, #f0ecff 62%);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    /* The address bar: the link each guest receives. */
+    #tamu-bar {
+      position: absolute;
+      left: 80px;
+      top: 70px;
+      width: 920px;
+      height: 88px;
+      border-radius: 44px;
+      background: #ffffff;
+      box-shadow: 0 14px 36px rgba(84, 51, 201, 0.16);
+      overflow: hidden;
+    }
+    #tamu-url {
+      position: absolute;
+      left: 40px;
+      top: 0;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      font-size: 28px;
+      color: #6c647a;
+      white-space: nowrap;
+    }
+    #tamu-names {
+      position: relative;
+      height: 88px;
+      width: 520px;
+    }
+    .tamu-name {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 88px;
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      color: #5433c9;
+      white-space: nowrap;
+    }
+    #tamu-name-b,
+    #tamu-name-c {
+      clip-path: inset(0 100% 0 0);
+    }
+    #tamu-load {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 920px;
+      height: 5px;
+      background: #f4784f;
+      opacity: 0;
+    }
+
+    /* The phone. Only its frame is drawn; the screen is the real page. */
+    #tamu-phone {
+      position: absolute;
+      left: 286px;
+      top: 196px;
+      width: 508px;
+      height: 1067px;
+      padding: 14px;
+      border-radius: 62px;
+      background: #1c1830;
+      box-shadow: 0 40px 80px rgba(40, 30, 80, 0.3);
+    }
+    #tamu-screen {
+      position: relative;
+      width: 480px;
+      height: 1039px;
+      border-radius: 48px;
+      overflow: hidden;
+      background: #f6f8f3;
+    }
+    #tamu-screen img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 480px;
+      display: block;
+    }
+    #tamu-page {
+      height: 3118px;
+    }
+    .tamu-cover {
+      height: 1039px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="tamu" data-width="1080" data-height="1350">
+    <div id="tamu-bar">
+      <div id="tamu-url">
+        <span>…/u/…2m1gk5?to=</span>
+        <span id="tamu-names" data-layout-allow-overlap>
+          <span id="tamu-name-a" class="tamu-name" data-layout-allow-overlap>Bapak%20Hartono%20%26%20keluarga</span>
+          <span id="tamu-name-b" class="tamu-name" data-layout-allow-overlap>Ibu%20Ratna%20Sari</span>
+          <span id="tamu-name-c" class="tamu-name" data-layout-allow-overlap>Budi%20Santoso</span>
+        </span>
+      </div>
+      <div id="tamu-load"></div>
+    </div>
+
+    <div id="tamu-phone">
+      <div id="tamu-screen" data-layout-allow-overflow>
+        <img id="tamu-page" src="assets/halaman-budi.jpg" alt="" />
+        <img id="tamu-cover-b" class="tamu-cover" src="assets/sampul-ratna.jpg" alt="" />
+        <img id="tamu-cover-a" class="tamu-cover" src="assets/sampul-hartono.jpg" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const HIDDEN = "inset(0 100% 0 0)";
+    const SHOWN = "inset(0 0% 0 0)";
+
+    // A name is typed into the link one character at a time.
+    function type(id, chars, at) {
+      tl.fromTo(
+        id,
+        { clipPath: HIDDEN, opacity: 1 },
+        { clipPath: SHOWN, opacity: 1, duration: chars * 0.03, ease: "steps(" + chars + ")", immediateRender: false },
+        at,
+      );
+    }
+    function erase(id, at) {
+      tl.to(id, { opacity: 0, duration: 0.14, ease: "power2.in" }, at);
+    }
+    // The page reloads: a bar runs along the address bar, then the screen changes.
+    function reload(at) {
+      tl.fromTo(
+        "#tamu-load",
+        { scaleX: 0, opacity: 1, transformOrigin: "0% 50%" },
+        { scaleX: 1, opacity: 1, duration: 0.32, ease: "power2.inOut", immediateRender: false },
+        at,
+      );
+      tl.to("#tamu-load", { opacity: 0, duration: 0.16, ease: "power1.out" }, at + 0.32);
+    }
+
+    tl.set("#tamu-name-a", { clipPath: SHOWN, opacity: 1 }, 0);
+
+    // Guest 2
+    erase("#tamu-name-a", 1.3);
+    type("#tamu-name-b", 18, 1.5);
+    reload(2.1);
+    tl.to("#tamu-cover-a", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 2.38);
+
+    // Guest 3
+    erase("#tamu-name-b", 3.7);
+    type("#tamu-name-c", 15, 3.9);
+    reload(4.4);
+    tl.to("#tamu-cover-b", { opacity: 0, duration: 0.3, ease: "power2.inOut" }, 4.68);
+
+    // The third guest reads on: couple, events, map and gift account.
+    tl.to("#tamu-page", { y: -1039, duration: 1.3, ease: "power2.inOut" }, 5.5);
+    tl.to("#tamu-page", { y: -2079, duration: 1.3, ease: "power2.inOut" }, 7.0);
+
+    // Back to guest 1, so the last frame is the first.
+    erase("#tamu-name-c", 8.5);
+    type("#tamu-name-a", 34, 8.65);
+    reload(9.15);
+    tl.to("#tamu-cover-a", { opacity: 1, duration: 0.3, ease: "power2.inOut" }, 9.43);
+    tl.set("#tamu-cover-b", { opacity: 1 }, 9.8);
+    tl.set("#tamu-page", { y: 0 }, 9.8);
+
+    window.__timelines["tamu"] = tl;
+  </script>
+</template>

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ThemeThumb } from "@/components/templates/theme-thumb";
 import { TierBadge } from "@/components/themes/tier-badge";
@@ -211,14 +210,21 @@ export default function Home() {
 
         <section id="undangan" className="shell lp-split">
           <figure className="lp-shot">
-            <Image
-              src="/landing/undangan-nama-tamu.gif"
-              alt="Halaman undangan Rafi Pratama dan Dinda Kirana yang sama dibuka tiga tamu berbeda; baris Kepada Yth. berganti dari Bapak Hartono, Ibu Ratna Sari, ke Budi Santoso."
-              width={600}
-              height={768}
-              unoptimized
-            />
-            <figcaption>Rekaman halaman undangan asli, dibuka lewat link tiga tamu.</figcaption>
+            <video
+              aria-label="Halaman undangan Rafi Pratama dan Dinda Kirana yang sama dibuka lewat link tiga tamu; baris Kepada Yth. berganti dari Bapak Hartono, Ibu Ratna Sari, ke Budi Santoso, lalu halaman digulir sampai acara dan amplop digital."
+              poster="/landing/undangan-nama-tamu.jpg"
+              width={720}
+              height={900}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+            >
+              <source src="/landing/undangan-nama-tamu.webm" type="video/webm" />
+              <source src="/landing/undangan-nama-tamu.mp4" type="video/mp4" />
+            </video>
+            <figcaption>Layar di dalam ponsel adalah halaman undangan asli, dibuka lewat link tiga tamu.</figcaption>
           </figure>
           <div>
             <p className="lp-eyebrow">Undangan digital</p>

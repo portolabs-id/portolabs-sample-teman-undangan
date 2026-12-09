@@ -73,11 +73,19 @@ describe("Home", () => {
   it("shows a recording of the real invitation page instead of a mock-up", () => {
     render(<Home />);
 
-    const shot = screen.getByRole("img", { name: /^Halaman undangan Rafi Pratama dan Dinda Kirana/ });
-    expect(shot).toHaveAttribute("src", "/landing/undangan-nama-tamu.gif");
-    expect(shot).toHaveAttribute("width", "600");
-    expect(shot).toHaveAttribute("height", "768");
-    expect(screen.getByText("Rekaman halaman undangan asli, dibuka lewat link tiga tamu.")).toBeInTheDocument();
+    const shot = screen.getByLabelText(/^Halaman undangan Rafi Pratama dan Dinda Kirana/) as HTMLVideoElement;
+    expect(shot.tagName).toBe("VIDEO");
+    expect(shot).toHaveAttribute("poster", "/landing/undangan-nama-tamu.jpg");
+    expect(shot.loop).toBe(true);
+    expect(shot.muted).toBe(true);
+    expect(shot).toHaveAttribute("playsinline");
+    expect(Array.from(shot.querySelectorAll("source"), (s) => s.getAttribute("src"))).toEqual([
+      "/landing/undangan-nama-tamu.webm",
+      "/landing/undangan-nama-tamu.mp4",
+    ]);
+    expect(
+      screen.getByText("Layar di dalam ponsel adalah halaman undangan asli, dibuka lewat link tiga tamu."),
+    ).toBeInTheDocument();
     expect(screen.queryByLabelText("Tulis nama tamu")).toBeNull();
   });
 
